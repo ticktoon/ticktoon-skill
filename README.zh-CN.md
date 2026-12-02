@@ -59,25 +59,15 @@ Ticktoon Skill 不是独立应用，而是 WorkBuddy 等 Agent 调用的创作�
 
 ### 1. 安装
 
-**Claude Code / Codex 等支持开放 Skills 标准的 Agent（推荐）：**
+**WorkBuddy**：对话里说一句 **"帮我安装 github.com/ticktoon/ticktoon-skill"**。
+
+**Claude Code / Codex 等支持开放 Skills 标准的 Agent：**
 
 ```bash
 npx skills add ticktoon/ticktoon-skill
 ```
 
-该命令只安装 skill 本体（即本仓库的 `skills/ticktoon/` 目录：SKILL.md、scripts、recipes、references、platform 与资产清单），仓库根层的 showcase、docs 与二进制资产不会被打包。然后在安装目录内完成初始化：
-
-```bash
-cd <安装后的 skill 目录>       # 例如 ~/.claude/skills/ticktoon
-npm install
-node scripts/doctor.mjs --install
-```
-
-`npm install` 会拉取引擎（`ticktoon`）和二进制资产包（`ticktoon-assets`，字体 / BGM / 音效，约 35MB）；`doctor --install` 对每个资产文件做 SHA-256 校验并原位恢复到 `assets/`，随后检查 Node / Chrome / WebGL2。
-
-**WorkBuddy**：对话里说一句 **"帮我安装 github.com/ticktoon/ticktoon-skill"** 即可，WorkBuddy 会自动完成下载、依赖安装和环境检查。也可以手动导入 `skills/ticktoon` 目录（或 [Releases](https://github.com/ticktoon/ticktoon-skill/releases/latest) 里的 zip）。
-
-**从源码安装（仅供开发）：**
+**从源码（开发）：**
 
 ```bash
 git clone https://github.com/ticktoon/ticktoon-skill.git
@@ -85,7 +75,7 @@ cd ticktoon-skill/skills/ticktoon
 npm install && node scripts/doctor.mjs --install
 ```
 
-环境要求：Node.js 18+（建议 22 LTS）、Chrome 120+，以及可用的 WebGL2。`doctor --install` 会用明确提示报告缺失项；WorkBuddy 通常会代劳。
+环境要求：Node.js 18+（建议 22 LTS）、Chrome 120+、WebGL2。安装后首次使用会自动完成依赖安装、资产恢复与环境检查。
 
 ### 2. 开始创作
 

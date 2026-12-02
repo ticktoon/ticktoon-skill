@@ -59,23 +59,13 @@ Ticktoon Skill is not a standalone application. It is a creative capability invo
 
 ### 1. Install
 
-**Claude Code / Codex / other agents on the open skills standard (recommended):**
+**WorkBuddy:** just say it in the conversation — **"帮我安装 github.com/ticktoon/ticktoon-skill"**.
+
+**Claude Code / Codex and other agents on the open skills standard:**
 
 ```bash
 npx skills add ticktoon/ticktoon-skill
 ```
-
-This installs only the skill itself — the `skills/ticktoon/` directory: SKILL.md, scripts, recipes, references, platform and asset manifests. Showcase, docs and the binary assets are not bundled. Then finish setup inside the installed folder:
-
-```bash
-cd <installed-skill-dir>      # e.g. ~/.claude/skills/ticktoon
-npm install
-node scripts/doctor.mjs --install
-```
-
-`npm install` pulls the engine (`ticktoon`) and the binary asset package (`ticktoon-assets`, fonts / BGM / SFX, ~35 MB). `doctor --install` verifies every asset file by SHA-256 and restores it into `assets/` in place, then checks Node / Chrome / WebGL2.
-
-**WorkBuddy:** just say it in the conversation — **"帮我安装 github.com/ticktoon/ticktoon-skill"**. WorkBuddy handles download, dependency install and environment checks automatically. Manual import of the `skills/ticktoon` directory (or the zip from [Releases](https://github.com/ticktoon/ticktoon-skill/releases/latest)) also works.
 
 **From source (contributors):**
 
@@ -85,7 +75,7 @@ cd ticktoon-skill/skills/ticktoon
 npm install && node scripts/doctor.mjs --install
 ```
 
-Requirements: Node.js 18+ (22 LTS recommended), Chrome 120+, and WebGL2. `doctor --install` reports missing pieces in plain language; WorkBuddy usually handles this automatically.
+Requirements: Node.js 18+ (22 LTS recommended), Chrome 120+, WebGL2. First use automatically installs dependencies, restores assets and checks the environment.
 
 ### 2. Start creating
 
