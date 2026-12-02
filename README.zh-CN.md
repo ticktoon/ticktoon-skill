@@ -59,13 +59,13 @@ Ticktoon Skill 不是独立应用，而是 WorkBuddy 等 Agent 调用的创作�
 
 ### 1. 安装
 
-**WorkBuddy 等 Agent 平台**：对话框输入
+对话框输入（WorkBuddy / Claude Code 等 Agent 平台均支持）：
 
 ```text
 帮我安装 github.com/ticktoon/ticktoon-skill
 ```
 
-**Claude Code / Codex 等支持开放 Skills 标准的 Agent：**
+或使用命令行：
 
 ```bash
 npx skills add ticktoon/ticktoon-skill
