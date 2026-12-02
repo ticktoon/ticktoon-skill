@@ -59,7 +59,11 @@ Ticktoon Skill is not a standalone application. It is a creative capability invo
 
 ### 1. Install
 
-**WorkBuddy:** just say it in the conversation — **"帮我安装 github.com/ticktoon/ticktoon-skill"**.
+**WorkBuddy and similar agent platforms:** type in the chat
+
+```text
+帮我安装 github.com/ticktoon/ticktoon-skill
+```
 
 **Claude Code / Codex and other agents on the open skills standard:**
 

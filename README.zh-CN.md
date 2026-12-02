@@ -59,7 +59,11 @@ Ticktoon Skill 不是独立应用，而是 WorkBuddy 等 Agent 调用的创作�
 
 ### 1. 安装
 
-**WorkBuddy**：对话里说一句 **"帮我安装 github.com/ticktoon/ticktoon-skill"**。
+**WorkBuddy 等 Agent 平台**：对话框输入
+
+```text
+帮我安装 github.com/ticktoon/ticktoon-skill
+```
 
 **Claude Code / Codex 等支持开放 Skills 标准的 Agent：**
 
