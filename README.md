@@ -53,7 +53,7 @@ Also included:
 - **Direct MP4** — H.264 + AAC through WebCodecs and Mediabunny; no external FFmpeg executable.
 - **Formats** — 1920×1080@30 and 1080×1920@30.
 
-## Using Ticktoon in WorkBuddy
+## Quick start
 
 Ticktoon Skill is not a standalone application. It is a creative capability invoked by agents such as WorkBuddy. Once installed, describe the subject, duration, and style in natural language; the agent selects a recipe, writes the storyboard, generates narration and visuals, and opens the reviewer.
 

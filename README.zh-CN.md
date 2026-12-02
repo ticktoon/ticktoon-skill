@@ -53,7 +53,7 @@ recipe 覆盖讲解、叙事、快闪、突发新闻、数据竞速与实拍。�
 - **直接出 MP4**——通过 WebCodecs 与 Mediabunny 输出 H.264 + AAC，不调用外部 FFmpeg 可执行文件。
 - **画幅**——1920×1080@30 与 1080×1920@30。
 
-## 在 WorkBuddy 中使用
+## 快速开始
 
 Ticktoon Skill 不是独立应用，而是 WorkBuddy 等 Agent 调用的创作能力。安装后，只需用自然语言描述题材、时长和风格；Agent 会选择 recipe、编写 storyboard、生成旁白与画面，并打开审片器。
 
