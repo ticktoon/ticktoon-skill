@@ -14,4 +14,5 @@ Ticktoon Skill 的二进制资产包：字体 / BGM / 音效 / 示例图片。
 1. 修改本目录下的文件
 2. 重新生成 `checksums.json`（对 `fonts/ bgm/ sfx/ image/` 全量 SHA-256）
 3. 同步 `skills/ticktoon/assets/` 下的 `manifest.json` / `catalog.json` / `checksums.json`
-4. bump 版本号，`npm publish`
+4. bump 版本号，`npm publish --registry https://registry.npmjs.org`
+
