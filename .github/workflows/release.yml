@@ -14,28 +14,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Build clean skill distribution
-        run: npm run pack
-
-      - name: Verify distribution
+      - name: Verify skill package
         run: |
-          test -f ../ticktoon-skill-dist/SKILL.md
-          test ! -e ../ticktoon-skill-dist/.claude
-          test ! -e ../ticktoon-skill-dist/.npmrc
-          test ! -e ../ticktoon-skill-dist/.github
-          test ! -e ../ticktoon-skill-dist/node_modules
+          test -f skills/ticktoon/SKILL.md
+          test -f skills/ticktoon/assets/checksums.json
+          test -f skills/ticktoon/assets/fonts/manifest.json
+          test ! -e skills/ticktoon/node_modules
+          test ! -e skills/ticktoon/.git
+          test ! -e skills/ticktoon/.claude
+          test ! -e skills/ticktoon/.npmrc
+          test ! -e skills/ticktoon/showcase
 
       - name: Create zip
         run: |
-          (cd ../ticktoon-skill-dist && zip -qr "$GITHUB_WORKSPACE/ticktoon-skill-dist.zip" .)
-          ls -lh "$GITHUB_WORKSPACE/ticktoon-skill-dist.zip"
+          (cd skills/ticktoon && zip -qr "$GITHUB_WORKSPACE/ticktoon-skill.zip" .)
+          ls -lh "$GITHUB_WORKSPACE/ticktoon-skill.zip"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: ticktoon-skill-dist.zip
+          files: ticktoon-skill.zip
           generate_release_notes: true

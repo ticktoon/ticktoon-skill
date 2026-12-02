@@ -1,0 +1,407 @@
+{
+  "name": "ticktoon-assets",
+  "version": "1.0.0",
+  "note": "Ticktoon 资产包：字体 / BGM / 音效 / 图片。npm install 后由 doctor.mjs 校验 SHA-256 并恢复到 skill/assets/。",
+  "files": {
+    "fonts/CESYT03.woff2": {
+      "sha256": "7cb10ea88bf41910c01916d44b0111c4b9e377811963a5c49a3c908b4bd3a9f2",
+      "bytes": 1769940
+    },
+    "fonts/CEYM-W02.woff2": {
+      "sha256": "87e7f6d99186915ce4e28d82f20bddc2a8628c377118441c1a116fef77e47396",
+      "bytes": 903172
+    },
+    "fonts/DingTalk-JinBuTi.woff2": {
+      "sha256": "dff390da6f36e0b979e5da6cf752c0eac17bfcc2a6c243f899224bab66a99f91",
+      "bytes": 975212
+    },
+    "fonts/DYMHT.woff2": {
+      "sha256": "f8257a61592fe9139decdc7d7437c7d7e63ccabd2c137d9f7c62a8080b0cfbc7",
+      "bytes": 890692
+    },
+    "fonts/manifest.json": {
+      "sha256": "8f2813819ba203b18d1a9cd9b6ee6cddc957656bec74397ca6068c987fb6d3f5",
+      "bytes": 3716
+    },
+    "fonts/MKSJH.woff2": {
+      "sha256": "159391d37180ee02585b404ab4c4bc10e93ffc5384c5e6c56132d6194415bcb9",
+      "bytes": 1382628
+    },
+    "fonts/QTBFSXT.woff2": {
+      "sha256": "5938160be34065484a66508da9dd62b89947cba54207380cd9c77cdd6ef94a84",
+      "bytes": 2440288
+    },
+    "fonts/WenYuanSansSC-Bold.woff2": {
+      "sha256": "6a3ea3ec795edf32771bee0cc418ca98afc919ea4cdeee80c42b96382ecce22d",
+      "bytes": 1252152
+    },
+    "fonts/WenYuanSansSC-Medium.woff2": {
+      "sha256": "fe7896131b5731a383e66c65e657b03ecc8396e273fe18e093f399881a9351cd",
+      "bytes": 1237780
+    },
+    "fonts/WYST_BOLD.woff2": {
+      "sha256": "241812dae63d550e7651fd40acd47109ebdf4e4be5f2a79e680d3d0b7b45f1ad",
+      "bytes": 1790552
+    },
+    "fonts/ZTYDH.woff2": {
+      "sha256": "dce9c01f04d283a1f6f5e6fb1c48d66d822c36702bf3964f4aa03948768c5434",
+      "bytes": 936768
+    },
+    "fonts/ZTZYT.woff2": {
+      "sha256": "b3882d9b9c8d035b96611f56dbb1b51bd5c7f88dae9ca71f14b9743a0ab95d2f",
+      "bytes": 600588
+    },
+    "fonts/ZZJZDB.woff2": {
+      "sha256": "74cf488efc600bf0373310e14e6357f9e352030e2a3abd86fb88180522608a39",
+      "bytes": 2188420
+    },
+    "fonts/江城圆体.woff2": {
+      "sha256": "3aa1d036c811388ca4a9b3ea21ebdb7315aa7effd7b9dfbadddb6fedfdbfc4fc",
+      "bytes": 1368472
+    },
+    "bgm/fast-cut.mp3": {
+      "sha256": "467a29b6aac1c96a7df401756c1655525405c221da1cfc98d3d13fbe41179ea4",
+      "bytes": 2455092
+    },
+    "bgm/manifest.json": {
+      "sha256": "00e77c48e3b69602623e5dd29cddd4ec168b88490601c0720727cded9a7de996",
+      "bytes": 579
+    },
+    "bgm/柔和垫乐.mp3": {
+      "sha256": "c3be6738948c3ec0448f393d7d1f10383351ef965a1f25c63917dcee23130e1c",
+      "bytes": 1860864
+    },
+    "bgm/突发打击乐.mp3": {
+      "sha256": "f5eeff55fec2bda4416db1aa1936d58645a1eaac16eb3f8907db2493b76706bd",
+      "bytes": 3713149
+    },
+    "bgm/紧张脉冲弦乐.mp3": {
+      "sha256": "f61f3f15a299fe08cff5a1e8290b773005a674bc761dea0e931bfa5d47ed9ca0",
+      "bytes": 3313580
+    },
+    "sfx/cartoon-boing-comic.mp3": {
+      "sha256": "f8aefb037b6141e77228a7473439a0cb8ac515231d72efbe932c7ace9ffff82f",
+      "bytes": 33904
+    },
+    "sfx/cartoon-boing-launch.mp3": {
+      "sha256": "fa6414dd35916de3cf8fe5df07d0ece1a3ba8cf9e156555a2c76befd3cfe9fb2",
+      "bytes": 33904
+    },
+    "sfx/cartoon-bubble.mp3": {
+      "sha256": "c9d03f6baa3631751a0243f6758fff70909e4ab25583cfc011756495d0b6bbde",
+      "bytes": 32650
+    },
+    "sfx/cartoon-disappointed.mp3": {
+      "sha256": "5197d210513c807661415d31b3f1a39907fbbee2bec622a8dbdf28d40428ce3a",
+      "bytes": 48951
+    },
+    "sfx/cartoon-dizzy-long.mp3": {
+      "sha256": "3ab7dbb88e8ce4001e8d3cfb1b9b3650b383ea16307ceafe96d62f664720cd88",
+      "bytes": 93563
+    },
+    "sfx/cartoon-dizzy-short.mp3": {
+      "sha256": "2d537c3fd5f8ddd2a22ce1ad312f40a05974b14d1c52560f9aa2aef240ded03c",
+      "bytes": 33481
+    },
+    "sfx/cartoon-faint-hit.mp3": {
+      "sha256": "f0fd4d1be6e7a82f7191a631b1a0dddb87b5127413749c0190e11e8bebe48934",
+      "bytes": 33904
+    },
+    "sfx/cartoon-fart-comic.mp3": {
+      "sha256": "13f2a140d3c18022a11b96a59b36b7f8756cc09c263e26985cf4080fce2a2363",
+      "bytes": 52294
+    },
+    "sfx/cartoon-fart-short.mp3": {
+      "sha256": "f06247d8f1cdc2415075bedcb5f4ba76058a9fd2d0542b9092c4821bd48364d8",
+      "bytes": 33904
+    },
+    "sfx/cartoon-funny-face.mp3": {
+      "sha256": "d74b597c587be3b07667f804843fa103e46daabe5e592ab325d350f5db799377",
+      "bytes": 71144
+    },
+    "sfx/cartoon-knockout.mp3": {
+      "sha256": "34c423bc99ec6a2adfec44c3d9b74523d84d61eeac94dbc14871395e49f5ca02",
+      "bytes": 136972
+    },
+    "sfx/cartoon-run-away-fast.mp3": {
+      "sha256": "6cbf9867078497e78ddb8cb2704d42339f1eb49b602e06b292663d5c955f54f0",
+      "bytes": 33904
+    },
+    "sfx/cartoon-slip-away.mp3": {
+      "sha256": "2924eefd32772d140fa087a6348fd51ee5433853a6612ad0d7ba20f3afb94bcf",
+      "bytes": 48951
+    },
+    "sfx/cartoon-sneaky.mp3": {
+      "sha256": "82b5325253bfa116fe5313add25943583a4cc58b2139f1a1302cbfb2a2d29701",
+      "bytes": 190262
+    },
+    "sfx/cartoon-thinking-calculate.mp3": {
+      "sha256": "412743f95488d9012efcd8a98487847b27580808c9f96d1026ad2859e220bd7c",
+      "bytes": 83223
+    },
+    "sfx/cartoon-thinking.mp3": {
+      "sha256": "c9efb097eb2ed677f862a4264d1a99a0dea8be9778ae36a1b8bfb1ca2440cc11",
+      "bytes": 47697
+    },
+    "sfx/cartoon-tremble.mp3": {
+      "sha256": "a6cd813dbdb6435f1e890b4d8a9b3edb2a008e8d287bb1f9d9e4d4ea7010cafe",
+      "bytes": 69054
+    },
+    "sfx/common-camera-shutter.wav": {
+      "sha256": "e9edb88765451ff07b247a22582f83048af5c260533d8b2e43613f45a3d1a898",
+      "bytes": 43224
+    },
+    "sfx/common-impact-bass.mp3": {
+      "sha256": "634d5eda5eb7b501aca98393a64f3815eccf24157cd1d95df55aaec1b5000bd7",
+      "bytes": 67709
+    },
+    "sfx/common-impact-soft.wav": {
+      "sha256": "ffce96924a9c33e241128bb21f09b6abd10ec70a1c0c214f2de147caaacb2d4a",
+      "bytes": 31796
+    },
+    "sfx/common-keyboard-loop.wav": {
+      "sha256": "5e1ae0282fb6b2f95c32c55547986effc48306874eb38a619bfe36e81bbbc4ad",
+      "bytes": 96044
+    },
+    "sfx/common-mouse-click.wav": {
+      "sha256": "887a9259203cafa24ad90274029d574ba29438bcdc87e6f384e4472f85736348",
+      "bytes": 70110
+    },
+    "sfx/common-notification.mp3": {
+      "sha256": "b1559967dedb7994a82371f10cec9f7f3992e6b147b4cd88d62112bcdc3f9ba3",
+      "bytes": 78576
+    },
+    "sfx/common-pop.mp3": {
+      "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+      "bytes": 23040
+    },
+    "sfx/common-swipe.wav": {
+      "sha256": "df8676a7e9c0f9069c87294acaffc0837874446f71e89afde02bfc59211013f1",
+      "bytes": 15920
+    },
+    "sfx/common-tick-up.wav": {
+      "sha256": "fca73162deda09d94c481fe4ab414eca7d7480106d232aa82c9f44457476ec56",
+      "bytes": 19448
+    },
+    "sfx/common-whoosh.wav": {
+      "sha256": "d98f010fa5f03fd3f4f77418f8ba6a962d36e63357265772771c4ac69c1a63a7",
+      "bytes": 13620
+    },
+    "sfx/foley-rub.wav": {
+      "sha256": "7185c1b80761912ece9049f1361706c7deba3952d35ea6f019eda8d711505f47",
+      "bytes": 710044
+    },
+    "sfx/impact-duang.mp3": {
+      "sha256": "cab0c14ac661a93beaeb43add2aa61cdaf0ad03f265a539e479ff1df45e2e52a",
+      "bytes": 60236
+    },
+    "sfx/impact-fast-collision.mp3": {
+      "sha256": "7bcc0c2ed6c8ecff137c74bd07879cd029d16b03312b9ec8d7189cc3f2e440fd",
+      "bytes": 43099
+    },
+    "sfx/impact-heavy.mp3": {
+      "sha256": "c55c215b52ff1fc6aadee1242fec19c3ca46b609995c2d4e9627d7b14ee70c78",
+      "bytes": 33904
+    },
+    "sfx/impact-light.mp3": {
+      "sha256": "1d5b3c7e3a344ab64cc04634a940eae4c67617f9c46e227846e0c2f917990fe8",
+      "bytes": 49787
+    },
+    "sfx/impact-punch.mp3": {
+      "sha256": "6fd3cc889bdd85420e7123795e7acac429dc15a37de2a34926eb0736aac63651",
+      "bytes": 33904
+    },
+    "sfx/impact-thunder.mp3": {
+      "sha256": "1a06d5f784fd36beb8c8a1b0f18e7bb138a6b9d2226fd167751d0efb4b3a9dc4",
+      "bytes": 33904
+    },
+    "sfx/magic-bling.mp3": {
+      "sha256": "eb83d15cdf29dd1dcaf847df0ac4aa76a0633b2684b26b9440d0e309d705d913",
+      "bytes": 97434
+    },
+    "sfx/magic-fairy-transform.mp3": {
+      "sha256": "87353ba1e2beb718416892d65f4bf17e949872dbb767d848288434250939328a",
+      "bytes": 35576
+    },
+    "sfx/magic-grand-entrance.mp3": {
+      "sha256": "f24913d03e503cd7d6226952c5d34fa241d918eb1cf75593c65a48cbf866e109",
+      "bytes": 43099
+    },
+    "sfx/manifest.json": {
+      "sha256": "141297fcd139038218397eb48e3ddb3bf1df8e521f4137da23df1886f3a6c795",
+      "bytes": 11751
+    },
+    "sfx/music-awkward.mp3": {
+      "sha256": "001ed02bbdd777761ed5703a5ff0fa0791de4332ec700d90e044d3044db99652",
+      "bytes": 33904
+    },
+    "sfx/music-ending.mp3": {
+      "sha256": "d94208cdd454a53562025d41b1b57596845f16f095067391e682a11a122ffe35",
+      "bytes": 37666
+    },
+    "sfx/music-game-success.mp3": {
+      "sha256": "de34c2234faa88f1d350282465a881c5fea69f26840bb774b1d151deeded6982",
+      "bytes": 35576
+    },
+    "sfx/music-level-success.mp3": {
+      "sha256": "259929d112e981f328d93615fcfb70537fcf6ae6cfa58b05cd7c12e169ef2a11",
+      "bytes": 46861
+    },
+    "sfx/nature-water-drop.mp3": {
+      "sha256": "8d000a0339d74181f96760fb3c2171883bf76c83e0f09785b7bd1a5427e7c0f9",
+      "bytes": 30561
+    },
+    "sfx/nature-whirlwind.mp3": {
+      "sha256": "4814fc7004297551bfdb666443bccc7fb758d65ab1f7c67a3cf5c94fb6e9cee4",
+      "bytes": 48951
+    },
+    "sfx/transition-breath.mp3": {
+      "sha256": "198beb2a68860ee61c66e99ee255280606b66444d0d206f75784727691b08f3e",
+      "bytes": 50623
+    },
+    "sfx/transition-dizzy.mp3": {
+      "sha256": "a21820958082f0f796c1a757dd595b49e073bcb333d46f3257cf0f51bf31e279",
+      "bytes": 63579
+    },
+    "sfx/transition-general.mp3": {
+      "sha256": "07972c3985fbb77acb718e651e0dd49f06829b17ac8d48e06fcb6487c7989b5a",
+      "bytes": 56474
+    },
+    "sfx/transition-long.mp3": {
+      "sha256": "38f93c2c072acdb76a47125542127cc04905ba96e3fe319b0d373e909619ae33",
+      "bytes": 102867
+    },
+    "sfx/transition-slide.mp3": {
+      "sha256": "dbc0bb6692a5727ce3bdb0eabf017e1f77ddefe5b04687bfa5fbc8b9a172ff97",
+      "bytes": 108760
+    },
+    "sfx/transition-soft.mp3": {
+      "sha256": "6c6b23adc386957c63d69d3b0fe090cef6c9d799360c8b9977cc3acb69a3970c",
+      "bytes": 34322
+    },
+    "sfx/transition-swish.mp3": {
+      "sha256": "5a0c9dda37c84243f351670c8497fe912a36f5a95da5737fb6c5ad762e512702",
+      "bytes": 33904
+    },
+    "sfx/transition-whoosh-long.mp3": {
+      "sha256": "1e5672a3a5014c63b2533be019c98aade898fa098e78f192c90204e12a1fd154",
+      "bytes": 52294
+    },
+    "sfx/transition-whoosh-short.mp3": {
+      "sha256": "97fc4edf9d68f905ddedf3833c15f899535fcfbc0e951c1b911a1d993488be19",
+      "bytes": 33904
+    },
+    "sfx/ui-beep.mp3": {
+      "sha256": "9d200c3c62134386132a8d7f2533e8e4331b0a2c74fac5f041edd0ba19179f0c",
+      "bytes": 33904
+    },
+    "sfx/ui-censor-beep.mp3": {
+      "sha256": "a37ae7905652897ec739443f7afc54b7b9b2dcbf2216c8864ac1c6a2ebcee36b",
+      "bytes": 33904
+    },
+    "sfx/ui-check-in-success.mp3": {
+      "sha256": "6e54d05193319fa623243bfb4cd6a20fe51e9f5d0f8365af1f3c71d3e28ea494",
+      "bytes": 33904
+    },
+    "sfx/ui-coin.mp3": {
+      "sha256": "a689d95d64290082b635f93eaaeca5f631ab0d864f43c716269c0e28ac01e6af",
+      "bytes": 35576
+    },
+    "sfx/ui-correct-answer.mp3": {
+      "sha256": "184cc6fba26ba78cfc4050d683d5702f0788bcac23f0781106e002efbc90baf9",
+      "bytes": 35576
+    },
+    "sfx/ui-ding-repeat.mp3": {
+      "sha256": "fbaac24d78e7d475cd4d6f3aaa014ff432802d7681bc4f1aa3292d2c88bc5635",
+      "bytes": 33904
+    },
+    "sfx/ui-error.mp3": {
+      "sha256": "d893224eca88bff21671b8e259a342f9df996088d4ce959e1ecd595bd13841ca",
+      "bytes": 34322
+    },
+    "sfx/ui-like-follow.mp3": {
+      "sha256": "bba11e67a33d7d7a362f8e4f25d67e983e66cf7900f026b77aa2c73eb87cbd73",
+      "bytes": 33904
+    },
+    "sfx/ui-notice.mp3": {
+      "sha256": "44fb0777811cdf5e2583b143c98914f4714880318a59e6f29b50add8eadbee5a",
+      "bytes": 12539
+    },
+    "sfx/ui-system-warning.mp3": {
+      "sha256": "ee0291a1d8dd376b60e8e9a6ef7efe30dac7b64c1eaf63df04a5bf71a3551f9c",
+      "bytes": 33904
+    },
+    "sfx/ui-typing.mp3": {
+      "sha256": "712000cdc35676ce463d4aeb080ddd237353c3867521c04d21c31b89ed97c0ce",
+      "bytes": 33904
+    },
+    "sfx/voice-breath.mp3": {
+      "sha256": "f4a6fc03572c5e10c0ae4fbc43e301192a68fffd0604c12dd23b21559d3d06dc",
+      "bytes": 35576
+    },
+    "sfx/voice-cheer.mp3": {
+      "sha256": "060f36c1afc8431bb74ebfc331a02679f34413d6d310102bc9cc71e3f003ab58",
+      "bytes": 37666
+    },
+    "sfx/voice-gasp.mp3": {
+      "sha256": "9bd3f1302c12d6f1e924fc2a85ef5878fdb5b6fb33026e108c8a0e2768af7761",
+      "bytes": 33904
+    },
+    "sfx/voice-marmot-scream.mp3": {
+      "sha256": "d348e95bfc1f6d96cbdfd3da44fff0a96b8603fc502c4f2891c1c42b621e2a09",
+      "bytes": 38920
+    },
+    "sfx/voice-question.mp3": {
+      "sha256": "0f68db079a2dc103519470466859e569be34be6a2195474650bfeb7188a04c4b",
+      "bytes": 33904
+    },
+    "sfx/voice-sensual.mp3": {
+      "sha256": "7755acc35e49aa2ab8da2a5115ade1c53dc4882c126761ec539af36c39bf3410",
+      "bytes": 76368
+    },
+    "sfx/voice-shout.mp3": {
+      "sha256": "85729d28db2e386f32c6908c3ea8e2f497929228b8ef5ccd5a2f24cdf90d9cbf",
+      "bytes": 37666
+    },
+    "sfx/voice-snore.mp3": {
+      "sha256": "d363b42dd583b5f6b9f6bd66441b4a8b6dc7c1a6d1daca9b0840c6a1f31b8d4a",
+      "bytes": 81675
+    },
+    "sfx/voice-what-male.mp3": {
+      "sha256": "39ea4b10b9dbf7c0f477d465d150e95687b06ff87334f478f39bc355e7697cd0",
+      "bytes": 33904
+    },
+    "sfx/voice-whistle.mp3": {
+      "sha256": "6eb051a6a1233d1ce330282356e8516b0d25c93262394e452e12b51102f25f20",
+      "bytes": 33904
+    },
+    "sfx/voice-wow.mp3": {
+      "sha256": "d74d2231ff1dcd307437514a70a04c9f9be141d86a27ba56d0841b14f6f4cbc2",
+      "bytes": 35158
+    },
+    "image/pexels-artempodrez.jpg": {
+      "sha256": "bf959c9dad7ee6975317f1bddbc5f813322a7a2a0ba7d980b40ab00b81314b23",
+      "bytes": 865999
+    },
+    "image/pexels-eyupcancaglar.jpg": {
+      "sha256": "82c3994696259aae6ea47d4de8aa6bbbea259db8fe933b2e46d62b66ba22d28f",
+      "bytes": 669614
+    },
+    "image/pexels-jakubzerdzicki.jpg": {
+      "sha256": "f78f911c0c62f5b76f9cd6543667d405386de7e1e6eeeea5d8a7a952532977ee",
+      "bytes": 594952
+    },
+    "image/pexels-veronika-souvorova.jpg": {
+      "sha256": "ff3ed8899c867acf83df50d4a3a37bdf055d5a618ba0ab8c2df0e86b8919a84a",
+      "bytes": 408028
+    },
+    "image/pexels-zland.jpg": {
+      "sha256": "afa7fedb574257893b89f278bb3b5390d49ac67b18eafd1b096b9622950fcba6",
+      "bytes": 509349
+    },
+    "image/world-map.png": {
+      "sha256": "ac56d952564e46553cf4a68f7ef589d44218f2a1cbf4005439156aa2bead19e0",
+      "bytes": 18414
+    }
+  }
+}

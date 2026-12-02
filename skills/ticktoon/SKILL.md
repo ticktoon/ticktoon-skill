@@ -146,5 +146,5 @@ kit 是场景内可复用的绘制词法。命名空间、成员与依赖以 `pl
 - 不引入第二套运行时、运行时组件注册、FFmpeg 后处理或拖拽式可视化编辑器；禁止 FFmpeg 抽帧、截图和转码验证。
 - 不在场景代码中使用 `Date.now`、`Math.random()`、异步绘制或帧间可变历史。
 - 不往公共 kit 里塞内容：kit 只收可穷举 + 复用 ≥3 类 + 人审过的词法；具体实现永远写在 `scene.code` 里。缺新词条先记录缺口，不在本片里临场扩展。
-- 本任务只做内容。新增 recipe 或 kit 属于扩展工作，按 `docs/ARCHITECTURE.zh-CN.md` 的扩展流程单独做，不在一次创作里临场添加。
+- 本任务只做内容。新增 recipe 或 kit 属于扩展工作，按仓库文档 `docs/ARCHITECTURE.zh-CN.md` 的扩展流程单独做（github.com/ticktoon/ticktoon-skill），不在一次创作里临场添加。
 - 凭证只走环境变量。

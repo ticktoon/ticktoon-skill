@@ -1,0 +1,36 @@
+{
+  "name": "ticktoon-assets",
+  "version": "1.0.0",
+  "description": "Ticktoon 资产包：字体 / BGM / 音效 / 示例图片。npm install 后由 Ticktoon skill 的 doctor.mjs 校验 SHA-256 并恢复到 skill/assets/。",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ticktoon/ticktoon-skill.git",
+    "directory": "assets"
+  },
+  "homepage": "https://github.com/ticktoon/ticktoon-skill#readme",
+  "bugs": {
+    "url": "https://github.com/ticktoon/ticktoon-skill/issues"
+  },
+  "keywords": [
+    "ticktoon",
+    "video",
+    "canvas",
+    "webcodecs",
+    "assets",
+    "fonts",
+    "bgm",
+    "sfx"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "fonts",
+    "bgm",
+    "sfx",
+    "image",
+    "catalog.json",
+    "checksums.json"
+  ]
+}

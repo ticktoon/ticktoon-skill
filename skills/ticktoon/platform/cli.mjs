@@ -797,15 +797,6 @@ async function cmdCi() {
   process.exit(failed === 0 ? 0 : 1);
 }
 
-function cmdPack() {
-  // 打包逻辑独立成脚本（npm run pack 同款），这里只是给它一个 tt 入口
-  const target = positional()[1];
-  const args = [path.join(ROOT, 'scripts', 'tools', 'pack-skill.mjs')];
-  if (target) args.push(target);
-  const child = spawn(process.execPath, args, { stdio: 'inherit' });
-  child.on('exit', (code) => process.exit(code ?? 0));
-}
-
 /** 选择元数据是多条判断条件：逐条打印，续行与首行文字对齐。 */
 function printConditions(label, items) {
   if (!items.length) return;
@@ -939,7 +930,6 @@ function usage() {
   tt recipe list / show <id> / audit   recipe 货架（id/名称/关键词/when）/ 单条详情（mode+rules+template）/ 全量审计（骨架 + 示例）
   tt ci [--deep] [--count N]      全量回归：audit + 逐条 det 两次；--deep 复用 tt qa 管线（params 自动跳过）
   tt ci --baseline [--write]       recipe 骨架 / 示例合成片的编译指纹与构建状态基线（新 recipe 自动纳入）；--write 刷新基线
-  tt pack [目标目录]              打干净分发包（Skill + npm 依赖锁文件）
 
   通用参数：--json 输出机器可读结果；--dir 指定工程目录（默认当前目录）
 `);
@@ -963,7 +953,6 @@ switch (command) {
   case 'lab': await cmdLab(); break;
   case 'annotations': await cmdAnnotations(); break;
   case 'ci': await cmdCi(); break;
-  case 'pack': await cmdPack(); break;
   case 'recipe':
     if (rest[0] === 'list') cmdRecipeList();
     else if (rest[0] === 'show') cmdRecipeShow();

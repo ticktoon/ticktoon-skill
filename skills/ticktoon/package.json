@@ -23,12 +23,12 @@
     "preview": "node scripts/preview.mjs",
     "doctor": "node scripts/doctor.mjs",
     "test": "node --test scripts/lib/*.test.mjs",
-    "snapshot": "node scripts/snapshot.mjs",
-    "pack": "node scripts/tools/pack-skill.mjs"
+    "snapshot": "node scripts/snapshot.mjs"
   },
   "dependencies": {
     "ticktoon": "1.0.4",
     "msedge-tts": "^2.1.1",
-    "ws": "^8.22.0"
+    "ws": "^8.22.0",
+    "ticktoon-assets": "^1.0.0"
   }
 }

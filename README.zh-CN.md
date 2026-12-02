@@ -59,20 +59,31 @@ Ticktoon Skill 不是独立应用，而是 WorkBuddy 等 Agent 调用的创作�
 
 ### 1. 安装
 
-**WorkBuddy（推荐）**：从 [Releases](https://github.com/ticktoon/ticktoon-skill/releases/latest) 下载 `ticktoon-skill-dist.zip`，在技能管理中导入该 zip 即可，无需 git 或 npm。如果宿主要求目录，解压后选择解压出的文件夹。首次使用会自动检查环境并安装依赖。
+**Claude Code / Codex 等支持开放 Skills 标准的 Agent（推荐）：**
 
-**其他 Agent**：解压 release，把目录放进 agent 的 skills 目录（Claude Code: `~/.claude/skills/ticktoon`）。安装后的根层必须包含 [`SKILL.md`](SKILL.md)；首次使用运行 `node scripts/doctor.mjs --install`。
+```bash
+npx skills add ticktoon/ticktoon-skill
+```
+
+该命令只安装 skill 本体（即本仓库的 `skills/ticktoon/` 目录：SKILL.md、scripts、recipes、references、platform 与资产清单），仓库根层的 showcase、docs 与二进制资产不会被打包。然后在安装目录内完成初始化：
+
+```bash
+cd <安装后的 skill 目录>       # 例如 ~/.claude/skills/ticktoon
+npm install
+node scripts/doctor.mjs --install
+```
+
+`npm install` 会拉取引擎（`ticktoon`）和二进制资产包（`ticktoon-assets`，字体 / BGM / 音效，约 35MB）；`doctor --install` 对每个资产文件做 SHA-256 校验并原位恢复到 `assets/`，随后检查 Node / Chrome / WebGL2。
+
+**WorkBuddy**：在技能管理中导入 `skills/ticktoon` 目录（或从 [Releases](https://github.com/ticktoon/ticktoon-skill/releases/latest) 下载 `ticktoon-skill.zip`）。首次使用会自动检查环境并安装依赖。
 
 **从源码安装（仅供开发）：**
 
 ```bash
 git clone https://github.com/ticktoon/ticktoon-skill.git
-cd ticktoon-skill
-npm ci
-npm run pack
+cd ticktoon-skill/skills/ticktoon
+npm install && node scripts/doctor.mjs --install
 ```
-
-导入生成的 `ticktoon-skill-dist/` 目录。
 
 环境要求：Node.js 18+（建议 22 LTS）、Chrome 120+，以及可用的 WebGL2。`doctor --install` 会用明确提示报告缺失项；WorkBuddy 通常会代劳。
 
@@ -173,7 +184,7 @@ storyboard 只需要在边界前一场选择固定预设：
 
 内置 10 种固定预设：交叉融合、向左 / 向上擦入与推移、缩放、故障、圆形揭示，以及参考 GL Transitions 的 `squares-wire`、`morph`。方向由完整预设名区分，不开放出入场、圆心等零散参数。图案转场仍使用确定性 Canvas 路径与切片，不引入 WebGL 或像素回读。双帧转场用于 `scene.code` 边界；画面中的文字也只是完整画面的一部分，不做字幕特例。
 
-视觉时间轴采用 `(A-D/2) + T(D) + (B-D/2)`，总片长不变。旁白、SFX、BGM 与 SRT 仍按原始 A/B 逻辑时间轴生成，不随视觉节点移动。详见 [转场协议](references/transition.md)。
+视觉时间轴采用 `(A-D/2) + T(D) + (B-D/2)`，总片长不变。旁白、SFX、BGM 与 SRT 仍按原始 A/B 逻辑时间轴生成，不随视觉节点移动。详见 [转场协议](skills/ticktoon/references/transition.md)。
 
 ## QA：一次浏览器会话，抽帧、凭据、联系表一次完成
 
@@ -247,7 +258,6 @@ node platform/cli.mjs export --dir my-video                       # 直接导出
 | `tt lab [--recipe <id>] [--port N]`            | 启动镜头参考与 Kit 实验室：真实 build + 引擎预览；可改代码重跑，不回写文件 |
 | `tt ci [--deep]`                               | 全量回归：audit + 双编译确定性；`--deep` 对每条 code recipe 跑 QA（params 跳过） |
 | `tt ci --baseline [--write]`                   | 对比骨架 / 镜头参考合成片的编译指纹；人审后刷新基线                        |
-| `tt pack [dir]`                                | 打干净分发包（Skill + 引擎 dist）                                          |
 
 ### 镜头与 Kit 实验室
 
@@ -270,37 +280,39 @@ npm run tt -- lab --port 5199
 
 ```text
 ticktoon-skill/
-├── SKILL.md                     # Agent 入口：路由、闭环、红线
-├── recipes/                     # 内置 recipe：规范、文档、骨架、ref-shots
-│   ├── whiteboard-explainer/
-│   │   ├── recipe.json          # mode / rules / captions / audio
-│   │   ├── recipe.md            # 创作纲要 + 画法规范
-│   │   ├── skeleton.storyboard.json
-│   │   └── ref-shots/*.js
-│   ├── news-broadcast/
-│   │   ├── recipe.json          # mode: params + template 契约
-│   │   ├── template.js         # 固定满幅模板：draw(g, p)
-│   │   ├── recipe.md
-│   │   └── skeleton.storyboard.json
-│   └── ...
-├── references/                  # 运行时 API 手册：storyboard、scene code、kit
-├── platform/
-│   ├── compile/                 # schema → resolve → plan → emit → check → assemble
-│   ├── inspect/                 # stills、probe、qa、det
-│   ├── project/                 # new、build、audit、ref-shots
-│   ├── kit/                     # 公共 kit 命名空间 + 字幕样式
-│   └── preview/                 # 只读预览 + 画笔圈注
-├── scripts/                     # render、doctor、auth、snapshot、pack
-├── assets/                      # 字体、BGM、SFX、演示素材、README 案例图
+├── skills/
+│   └── ticktoon/                # 可安装的 skill 本体（`npx skills add` 的安装目标）
+│       ├── SKILL.md             # Agent 入口：路由、闭环、红线
+│       ├── recipes/             # 内置 recipe：规范、文档、骨架、ref-shots
+│       │   ├── whiteboard-explainer/
+│       │   │   ├── recipe.json  # mode / rules / captions / audio
+│       │   │   ├── recipe.md    # 创作纲要 + 画法规范
+│       │   │   ├── skeleton.storyboard.json
+│       │   │   └── ref-shots/*.js
+│       │   ├── news-broadcast/
+│       │   │   ├── recipe.json  # mode: params + template 契约
+│       │   │   ├── template.js  # 固定满幅模板：draw(g, p)
+│       │   │   ├── recipe.md
+│       │   │   └── skeleton.storyboard.json
+│       │   └── ...
+│       ├── references/          # 运行时 API 手册：storyboard、scene code、kit
+│       ├── platform/
+│       │   ├── compile/         # schema → resolve → plan → emit → check → assemble
+│       │   ├── inspect/         # stills、probe、qa、det
+│       │   ├── project/         # new、build、audit、ref-shots
+│       │   ├── kit/             # 公共 kit 命名空间 + 字幕样式
+│       │   └── preview/         # 只读预览 + 画笔圈注
+│       ├── scripts/             # render、doctor、auth、snapshot
+│       └── assets/              # 资产 manifest、catalog、checksums（二进制由 ticktoon-assets 恢复）
+├── assets/                      # npm 包 `ticktoon-assets` 的源：字体、BGM、SFX、示例图片
 ├── docs/                        # 人类 / 开发文档（不参与运行时）
-├── showcase/                    # GitHub Pages 示例页；`tt pack` 不打包
-└── output/                      # 构建产物（gitignore）
+└── showcase/                    # GitHub Pages 示例页；不打包进 skill
 ```
 
 ## 说明
 
-- Agent 入口：[`SKILL.md`](SKILL.md)
-- 运行时参考索引：[`references/README.md`](references/README.md)
+- Agent 入口：[`skills/ticktoon/SKILL.md`](skills/ticktoon/SKILL.md)
+- 运行时参考索引：[`skills/ticktoon/references/README.md`](skills/ticktoon/references/README.md)
 - 当前架构：[`docs/ARCHITECTURE.zh-CN.md`](docs/ARCHITECTURE.zh-CN.md)
 - 视觉描述词典（人读参考）：[`docs/style-dictionary.md`](docs/style-dictionary.md)
 - 音频链说明：[`docs/AUDIO.md`](docs/AUDIO.md)

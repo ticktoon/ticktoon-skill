@@ -59,20 +59,31 @@ Ticktoon Skill is not a standalone application. It is a creative capability invo
 
 ### 1. Install
 
-**WorkBuddy (recommended):** download `ticktoon-skill-dist.zip` from [Releases](https://github.com/ticktoon/ticktoon-skill/releases/latest), then import the zip in the skill manager. No git or npm steps. If your host expects a directory, unzip first and select the extracted folder. On first use WorkBuddy checks the environment and installs dependencies.
+**Claude Code / Codex / other agents on the open skills standard (recommended):**
 
-**Other agents:** unzip the release into the agent's skills directory (for Claude Code, `~/.claude/skills/ticktoon`). The installed root must contain [`SKILL.md`](SKILL.md); on first use, run `node scripts/doctor.mjs --install`.
+```bash
+npx skills add ticktoon/ticktoon-skill
+```
+
+This installs only the skill itself — the `skills/ticktoon/` directory: SKILL.md, scripts, recipes, references, platform and asset manifests. Showcase, docs and the binary assets are not bundled. Then finish setup inside the installed folder:
+
+```bash
+cd <installed-skill-dir>      # e.g. ~/.claude/skills/ticktoon
+npm install
+node scripts/doctor.mjs --install
+```
+
+`npm install` pulls the engine (`ticktoon`) and the binary asset package (`ticktoon-assets`, fonts / BGM / SFX, ~35 MB). `doctor --install` verifies every asset file by SHA-256 and restores it into `assets/` in place, then checks Node / Chrome / WebGL2.
+
+**WorkBuddy:** import the `skills/ticktoon` directory (or download `ticktoon-skill.zip` from [Releases](https://github.com/ticktoon/ticktoon-skill/releases/latest)) in the skill manager. On first use WorkBuddy checks the environment and installs dependencies automatically.
 
 **From source (contributors):**
 
 ```bash
 git clone https://github.com/ticktoon/ticktoon-skill.git
-cd ticktoon-skill
-npm ci
-npm run pack
+cd ticktoon-skill/skills/ticktoon
+npm install && node scripts/doctor.mjs --install
 ```
-
-Import the generated `ticktoon-skill-dist/` directory.
 
 Requirements: Node.js 18+ (22 LTS recommended), Chrome 120+, and WebGL2. `doctor --install` reports missing pieces in plain language; WorkBuddy usually handles this automatically.
 
@@ -173,7 +184,7 @@ The storyboard only selects a fixed preset on the outgoing scene:
 
 The 10 fixed presets cover crossfade, left/up wipes and pushes, zoom, glitch, and iris, plus the GL Transitions–inspired `squares-wire` and `morph`. Direction is part of the complete preset name rather than a separate knob; there are no in/out, center, or duration parameters. Pattern transitions still use deterministic Canvas paths and slices, without WebGL or pixel readback. Dual-frame transitions apply to `scene.code` boundaries. Text already painted into a scene is simply part of the whole frame—there is no special caption compositor.
 
-The visual timeline is `(A-D/2) + T(D) + (B-D/2)`, so total duration is unchanged. Narration, SFX, BGM, and SRT retain the original A/B logical timeline rather than following the generated visual nodes. See the [transition protocol](references/transition.md).
+The visual timeline is `(A-D/2) + T(D) + (B-D/2)`, so total duration is unchanged. Narration, SFX, BGM, and SRT retain the original A/B logical timeline rather than following the generated visual nodes. See the [transition protocol](skills/ticktoon/references/transition.md).
 
 ## QA: one browser session for frames, receipts, and the contact sheet
 
@@ -247,7 +258,6 @@ Useful commands:
 | `tt lab [--recipe <id>] [--port N]` | launch the ref-shot and Kit labs with real builds and engine previews; edit and rerun without writing back |
 | `tt ci [--deep]` | full regression: audit + double-build determinism; `--deep` runs QA for every code recipe (params recipes skip it) |
 | `tt ci --baseline [--write]` | compare skeleton / ref-shot-set compile fingerprints; refresh the baseline after review |
-| `tt pack [dir]` | build a clean distribution (Skill + engine dist) |
 
 ### Ref-shot and Kit labs
 
@@ -270,37 +280,39 @@ Without `--port`, the default is 5125.
 
 ```text
 ticktoon-skill/
-├── SKILL.md                     # agent entry: routing, loop, red lines
-├── recipes/                     # bundled recipes: rules, docs, skeletons, ref-shots
-│   ├── whiteboard-explainer/
-│   │   ├── recipe.json          # mode / rules / captions / audio
-│   │   ├── recipe.md            # how to write the content + how to draw the frame
-│   │   ├── skeleton.storyboard.json
-│   │   └── ref-shots/*.js
-│   ├── news-broadcast/
-│   │   ├── recipe.json          # mode: params + template contract
-│   │   ├── template.js         # fixed full-frame template: draw(g, p)
-│   │   ├── recipe.md
-│   │   └── skeleton.storyboard.json
-│   └── ...
-├── references/                  # runtime API manual: storyboard, scene code, kit
-├── platform/
-│   ├── compile/                 # schema → resolve → plan → emit → check → assemble
-│   ├── inspect/                 # stills, probe, qa, det
-│   ├── project/                 # new, build, audit, ref-shots
-│   ├── kit/                     # public kit namespaces + caption styles
-│   └── preview/                 # read-only preview + pen annotation
-├── scripts/                     # render, doctor, auth, snapshot, pack
-├── assets/                      # fonts, BGM, SFX, demo media, README images
+├── skills/
+│   └── ticktoon/                # the installable skill (target of `npx skills add`)
+│       ├── SKILL.md             # agent entry: routing, loop, red lines
+│       ├── recipes/             # bundled recipes: rules, docs, skeletons, ref-shots
+│       │   ├── whiteboard-explainer/
+│       │   │   ├── recipe.json  # mode / rules / captions / audio
+│       │   │   ├── recipe.md    # how to write the content + how to draw the frame
+│       │   │   ├── skeleton.storyboard.json
+│       │   │   └── ref-shots/*.js
+│       │   ├── news-broadcast/
+│       │   │   ├── recipe.json  # mode: params + template contract
+│       │   │   ├── template.js  # fixed full-frame template: draw(g, p)
+│       │   │   ├── recipe.md
+│       │   │   └── skeleton.storyboard.json
+│       │   └── ...
+│       ├── references/          # runtime API manual: storyboard, scene code, kit
+│       ├── platform/
+│       │   ├── compile/         # schema → resolve → plan → emit → check → assemble
+│       │   ├── inspect/         # stills, probe, qa, det
+│       │   ├── project/         # new, build, audit, ref-shots
+│       │   ├── kit/             # public kit namespaces + caption styles
+│       │   └── preview/         # read-only preview + pen annotation
+│       ├── scripts/             # render, doctor, auth, snapshot
+│       └── assets/              # asset manifests, catalog, checksums (binaries restored from ticktoon-assets)
+├── assets/                      # source of the npm package `ticktoon-assets`: fonts, BGM, SFX, demo images
 ├── docs/                        # human/developer docs (not runtime input)
-├── showcase/                    # GitHub Pages demo; excluded from `tt pack`
-└── output/                      # build products (gitignored)
+└── showcase/                    # GitHub Pages demo; not bundled into the skill
 ```
 
 ## Details
 
-- Agent entry: [`SKILL.md`](SKILL.md)
-- Runtime reference index: [`references/README.md`](references/README.md)
+- Agent entry: [`skills/ticktoon/SKILL.md`](skills/ticktoon/SKILL.md)
+- Runtime reference index: [`skills/ticktoon/references/README.md`](skills/ticktoon/references/README.md)
 - Current architecture (Chinese): [`docs/ARCHITECTURE.zh-CN.md`](docs/ARCHITECTURE.zh-CN.md)
 - Visual description dictionary, Chinese (human reference): [`docs/style-dictionary.md`](docs/style-dictionary.md)
 - Audio chain notes (Chinese): [`docs/AUDIO.md`](docs/AUDIO.md)
