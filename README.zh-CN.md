@@ -75,7 +75,7 @@ node scripts/doctor.mjs --install
 
 `npm install` 会拉取引擎（`ticktoon`）和二进制资产包（`ticktoon-assets`，字体 / BGM / 音效，约 35MB）；`doctor --install` 对每个资产文件做 SHA-256 校验并原位恢复到 `assets/`，随后检查 Node / Chrome / WebGL2。
 
-**WorkBuddy**：在技能管理中导入 `skills/ticktoon` 目录（或从 [Releases](https://github.com/ticktoon/ticktoon-skill/releases/latest) 下载 `ticktoon-skill.zip`）。首次使用会自动检查环境并安装依赖。
+**WorkBuddy**：对话里说一句 **"帮我安装 github.com/ticktoon/ticktoon-skill"** 即可，WorkBuddy 会自动完成下载、依赖安装和环境检查。也可以手动导入 `skills/ticktoon` 目录（或 [Releases](https://github.com/ticktoon/ticktoon-skill/releases/latest) 里的 zip）。
 
 **从源码安装（仅供开发）：**
 
