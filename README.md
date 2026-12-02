@@ -62,7 +62,7 @@ Ticktoon Skill is not a standalone application. It is a creative capability invo
 Type in the chat (works on WorkBuddy, Claude Code and other agent platforms):
 
 ```text
-帮我安装 github.com/ticktoon/ticktoon-skill
+Install github.com/ticktoon/ticktoon-skill for me
 ```
 
 Or from the command line:
