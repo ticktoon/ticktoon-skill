@@ -1,0 +1,20 @@
+{
+  "id": "general",
+  "abi": "1",
+  "name": "通用创作（默认）",
+  "keywords": ["默认", "通用", "自定义", "动画", "图解", "数据可视化", "Canvas", "Three", "3D"],
+  "mode": "code",
+  "when": [
+    "没有明确匹配的固定 params 模板时，默认使用该 recipe。",
+    "需要图解、MG 动画、数据可视化、代码、粒子、3D、镜头运动、实拍混合或其他自定义画面。"
+  ],
+  "notWhen": [
+    "明确需要新闻卡、排行榜、实拍压字等既有固定版式；直接选择对应 params recipe。",
+    "只需要填写固定字段而不需要编写场景代码。"
+  ],
+  "pacing": {
+    "leadIn": 0.4,
+    "hold": 0.8,
+    "minNarrationDuration": 4
+  }
+}

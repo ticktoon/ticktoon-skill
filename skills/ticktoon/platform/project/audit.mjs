@@ -1,9 +1,9 @@
 /**
  * recipe audit —— "复制阶段"的守门人。
  *
- * audit 就是用机器确认：骨架能建工程，params 的骨架 / code 的 ref-shots 合成片能编译干净，
- * recipe 的 rules / captions / audio / template 必须通过结构校验，
- * code recipe 还必须有 recipe.md 与可解析的 ref-shots/。
+ * audit 用机器确认：骨架能建工程，params 骨架 / code 骨架或可选 ref-shots 能编译干净，
+ * recipe 的 rules / captions / audio / template 必须通过结构校验。
+ * code recipe 的 recipe.md 与 ref-shots 均为可选示例，不是审计前置条件。
  * 视觉质量由 tt qa 的抽帧联系表交给人或 agent 判断。
  *
  * audit 不起浏览器——像素级的事是 tt qa 的职责，这里只做"结构上站得住"。
@@ -43,7 +43,7 @@ export async function auditRecipe({ root, catalog, id }) {
     built = await buildProject({
       root, dir: recipe.dir, file: input.file, tts: null, write: false, receipts: false,
     });
-    const label = input.kind === 'code' ? 'ref-shots 合成片' : 'skeleton';
+    const label = input.source === 'ref-shots' ? 'ref-shots 合成片' : 'skeleton';
     add(built.ok, 'BUILD_CLEAN',
       built.ok ? `${label} 编译通过` : `${label} 编译失败：${built.report.errors.map((e) => e.code).join(' / ')}`);
   }

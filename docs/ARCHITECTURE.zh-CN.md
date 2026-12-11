@@ -1,6 +1,6 @@
 # ticktoon-skill 架构（当前实现）
 
-> 2026-11-10。本文只描述**当前代码实际行为**，不是下一阶段规划。
+> 2026-12-10。本文只描述**当前代码实际行为**，不是下一阶段规划。
 > 发生冲突时，以 `SKILL.md`、`platform/` 源码和 `tt` 的实际输出为准。
 
 ---
@@ -12,7 +12,7 @@
 ```text
 用户需求
    ↓
-SKILL.md：选 recipe，读对应 contract / skeleton
+SKILL.md：选 recipe，按模式读取必要字段 / 参数文档
    ↓
 storyboard.json                       ← Agent 唯一需要手写的文件
    ├─ scene.code：code 型 recipe，整幅内容由作者实时写
@@ -33,10 +33,10 @@ ticktoon CanvasCompositor.tick(t)
 
 | 项 | 实际数量 |
 |---|---|
-| recipe | **10**（ABI 1，每条声明 `mode: "code"` 或 `"params"`） |
+| recipe | **4**（`general` 一个 code；bar-race / footage / news-broadcast 三个 params） |
 | params 模板 | **3**（bar-race / footage / news-broadcast） |
-| 公共 kit 命名空间 | **12** 个 `TT.*` 入口 + 字幕 kit |
-| 字幕样式 | **7** 种，另有 `none` |
+| 公共 kit 命名空间 | **14** 个 `TT.*` 入口 + 字幕 kit，均按需注入 |
+| 字幕样式 | **6** 种，另有 `none` |
 | 允许画幅 | **1920×1080@30 / 1080×1920@30** |
 
 ---
@@ -46,7 +46,7 @@ ticktoon CanvasCompositor.tick(t)
 | 层 | 当前位置 | 职责 | Agent 是否直接读 |
 |---|---|---|---|
 | 操作契约 | `SKILL.md` | 路由、创作闭环、红线、交付自检 | 每次读 |
-| recipe 规范 | `recipes/*/recipe.json`、`recipe.md`、`skeleton.storyboard.json`，以及 code 型的 `ref-shots/`、params 型的 `template.js` | `keywords / when / notWhen` 是 `tt recipe list` 的选择元数据；`mode / rules / captions / audio / pacing` 是成片规范，params 型另有 `template`（`draw / params / resources / needs / defaultSfx / sfxTrack / inkless`） | 选择时只读 `tt recipe list`；选中后只读该 recipe 的 1 份文档 |
+| recipe 规范 | `recipes/*/recipe.json`、可选 `recipe.md`、`skeleton.storyboard.json`，以及 params `template.js` | `keywords / when / notWhen` 是选择元数据；`mode / rules / captions / audio / pacing` 是技术或默认配置，params 型另有 `template`（`draw / params / resources / needs / defaultSfx / sfxTrack / inkless`） | 选择时只读 `tt recipe list`；params 按需读模板文档，general 不要求固定风格纲要或示例 |
 | 运行时参考 | `references/` | `scene.code`、`scene.params` 与公共 kit 的 API 手册 | 需要时读对应 1 篇 |
 | 内容 | `<工程>/storyboard.json` | 本片叙事、场景、字幕、素材、code、params | **写** |
 | 公共 kit | `platform/kit/` | 舞台、笔、文字、标注、相机、转场、字幕等纯函数 | 通过注入使用 |
@@ -64,27 +64,22 @@ ticktoon CanvasCompositor.tick(t)
 
 以下为当前快照；实时清单以 `tt recipe list` 为准，本表随目录变化可能滞后。
 
-| recipe | 内容载体 | 自带视觉（code / template 内） |
+| recipe | 内容载体 | 职责与视觉边界 |
 |---|---|---|
-| `whiteboard-explainer` | `scene.code` | 暖白纸 / 马克笔红 |
-| `blackboard-lesson` | `scene.code` | 绿黑板 / 粉笔白 |
-| `flash-cut` | `scene.code` | 近黑底 / 橙与深蓝 |
-| `flat-motion` | `scene.code` | 群青 / 珊瑚 / 薄荷色块、圆角人物与图标、弹性变形 |
-| `crayon-guide` | `scene.code` | 暖米纸 / 蜡笔人物 / 手绘图解 |
-| `paper-chronicle` | `scene.code` | 纸幕 / 仿古舆图 / 印章 / 文书 / 岔路推演 / 纸偶 / 门阙 / 年表 / 固定旁白 |
-| `news-broadcast` | `scene.params` | 径向深蓝 / 地图与网格 |
-| `bar-race` | `scene.params` | 深色纵向榜单 / 斜切标题 / 年份与倒影 |
-| `footage` | `scene.params` | 深棕黑 / 暖白压屏字 |
+| `general` | `scene.code`，可选 `setup` | 默认通用 code recipe；不提供审美 rules、字幕或 BGM 默认值，不规定画风 |
+| `news-broadcast` | `scene.params` | 固定径向深蓝新闻底、地图与网格 |
+| `bar-race` | `scene.params` | 固定深色纵向榜单、斜切标题、年份与倒影 |
+| `footage` | `scene.params` | 固定深棕黑底与暖白压屏字，主体为实拍素材 |
 
-内容形态取决于 `recipe.json` 的 `mode`（`code` 型写 `scene.code`，`params` 型写 `scene.params`）。新增 recipe 只需建目录并写 `recipe.json`（params 型再加 `template.js`），`tt recipe list / audit / ci --baseline` 都会自动纳入，不需要改任何索引文件；开发中的 recipe 可设 `listed: false`，仅退出 `tt recipe list` 货架，不影响直接开发与审计。
+内容形态取决于 `recipe.json` 的 `mode`。旧 code recipes 与旧 ref-shots 已移到仓库根 `archive/code-recipes/`、`archive/ref-shots/`，不在 skill 包内，也不会被 catalog 注册；它们只是历史 / 可选代码参考，不是当前支持的 recipe ID 或效果白名单。新增 recipe 只需建目录并写 `recipe.json`（params 型再加 `template.js`），`tt recipe list / audit / ci --baseline` 都会自动纳入，不需要改索引文件；开发中的 recipe 可设 `listed: false`，仅退出 `tt recipe list` 货架，不影响直接开发与审计。
 
 **公共 kit（`platform/kit/index.json`）**
 
-`ease`、`num`（含 `clamp01 / env / rng`）、`text`、`fonts`（`font`）、`chart`、`pen`、`mark`、`transition`、`board`、`geom`、`newsbg`（`newsBg`：新闻径向蓝底 + 地图 + 网格 + 种子流动线）、`progress`（全片章节进度）、`chronicle`（纸上剧场：舆图、文书、岔路推演、纸偶、门阙、旗幡）、`anatomy`（BodyParts3D 人体外壳与器官）。
+`ease`、`num`（含 `clamp01 / env / rng`）、`text`、`fonts`（`font`）、`chart`、`pen`、`mark`、`transition`、`board`、`geom`、`newsbg`（`newsBg`：新闻径向蓝底 + 地图 + 网格 + 种子流动线）、`progress`（全片章节进度）、`chronicle`（纸上剧场：舆图、文书、岔路推演、纸偶、门阙、旗幡）、`anatomy`（BodyParts3D 人体外壳与器官）。这些 kit 是可选绘制词法，不与某个已退出货架的 code recipe 绑定，也不要求每个 general 场景使用。
 
 kit 可以带 `payload`：数据文件先于词法注入同一作用域，`anatomy.js` 里的 `__TT_ANATOMY` 由此而来。数据大、逻辑小的 kit 用它把 base64 挡在可读代码之外；payload 跟 `provides` 一起触发，不额外声明。
 
-字幕 kit 在 `platform/kit/captions/`：`core.js` 提供 `TT.captionKit`，`styles/*.js` 是七种样式（含 `none`）。它随编译期选中的样式一起注入，不走 `index.json` 的命名空间机制。
+字幕 kit 在 `platform/kit/captions/`：`core.js` 提供 `TT.captionKit`，`styles/*.js` 提供六种绘制样式与 `none`。它随编译期选中的样式一起注入，不走 `index.json` 的命名空间机制。
 
 **params 模板（3）**
 
@@ -98,17 +93,17 @@ kit 可以带 `payload`：数据文件先于词法注入同一作用域，`anato
 
 **字体契约（ABI 1）**
 
-recipe 不承载字体表。字体库由 `assets/fonts/manifest.json` 定义：键即引擎 FontFace 族名，条目带 `src / family / weight / desc`，`desc` 是作者选型依据。code 场在 `scene.resources` 里声明 `{"type":"font","name":"<manifest 键>"}`，`src` 由 schema 阶段按 manifest 补齐；params 模板把字体键写死在模板代码，并在 `template.resources` 声明同样的 font 条目。`FONTS` 是本场 font 资源键的恒等映射，`TT.font` / `TT.text.fontKey` 全部只认 manifest 键。颜色不属于 recipe：kit 自带默认调色板，调用方需要品牌色时直接传 hex；背景也不属于 recipe，由 `scene.code` / params 模板自己铺满整帧。字号、行高、版式、动效、图表参数同样不归字体表；它们归 recipe `rules` 或模板本地配置。
+recipe 不承载字体表。字体库由 `assets/fonts/manifest.json` 定义：键即引擎 FontFace 族名，条目带 `src / family / weight / desc`，`desc` 是作者选型依据。code 场在 `scene.resources` 里声明 `{"type":"font","name":"<manifest 键>"}`，`src` 由 schema 阶段按 manifest 补齐；params 模板把字体键写死在模板代码，并在 `template.resources` 声明同样的 font 条目。`FONTS` 是本场 font 资源键的恒等映射，`TT.font` / `TT.text.fontKey` 全部只认 manifest 键。颜色不属于 recipe：kit 自带默认调色板，调用方需要品牌色时直接传 hex；背景也不属于 recipe，由 `scene.code` / params 模板自己铺满整帧。字号、行高、版式、动效、图表参数同样不归字体表；它们由场景代码、可选 recipe `rules` 或 params 模板本地决定。
 
 **规则契约（ABI 1）**
 
-`rules` 的公共字段是 `safeMargin / scale / stroke / pen / board / forbid`，只校验这些已知字段的结构；其中 `safeMargin` 由公共字幕与画面检查读取。配方可以自由增加 `lights / resources / camera` 等局部规则键，编译器不理解其语义、不做白名单校验，并在 code 场原样注入 `RULES` 供场景代码使用。新增局部规则不需要修改全局编译器。
+`rules` 的公共字段是 `safeMargin / scale / stroke / pen / board / forbid`，只校验这些已知字段的结构。params recipe 必须提供 `rules`，且 `safeMargin` 与非空 `forbid` 必填；code recipe 可以整体省略 `rules`，general 即如此，此时注入的 `RULES` 为 `{}`。code recipe 若提供 `forbid`，仍须是非空字符串数组。配方可以自由增加局部规则键，编译器不理解其语义、不做白名单校验，并在 code 场原样注入 `RULES` 供场景代码使用。`safeMargin` 会被字幕与 probe 读取；未提供时分别使用平台默认边距。它不是 general 的统一构图评分标准。
 
 ---
 
 ## 2. storyboard 契约
 
-顶层只允许 `recipe / format / meta / scenes / uses`。场景允许 `id / narration / duration / camera / code / params / resources / note / transition / sfx`。场景不再声明背景色：`scene.code` / params 模板负责铺满整帧。`transition` 是固定预设名，写在两个 code 场边界的前一场；emit 后展开为 `(A-D/2)+T+(B-D/2)` 双帧视觉节点，声音仍使用原始逻辑场。
+顶层只允许 `recipe / format / meta / scenes / uses`。场景允许 `id / narration / duration / targetDuration / camera / setup / code / params / resources / note / transition / sfx`。场景不再声明背景色：`scene.code` / params 模板负责铺满整帧。`transition` 是固定预设名，写在两个 code 场边界的前一场；emit 后展开为 `(A-D/2)+T+(B-D/2)` 双帧视觉节点，声音仍使用原始逻辑场。`uses` 只支持可选 `captions / audio`。
 
 关键规则：
 
@@ -116,9 +111,11 @@ recipe 不承载字体表。字体库由 `assets/fonts/manifest.json` 定义：�
 - `narration` 与 `duration` 结构互斥：旁白场由 TTS 或估时求时长，静默场必须写 `duration`。
 - 没有 `start`、没有 `tracks`、没有顶层 `duration`；场景起点按数组顺序累加，总时长是场景时长之和。
 - `recipe.mode` 决定场景内容：`code` 只收 `scene.code`，`params` 只收 `scene.params`；两种互斥，另写会报 `SCENE_PARAMS_IN_CODE_MODE` / `SCENE_CODE_IN_PARAMS_MODE`。空场报 `SCENE_CONTENT_MISSING`。
-- `scene.code` 可以是字符串或字符串数组（数组按换行拼接），上限 50000 字符。
+- `scene.code` 可以是字符串或字符串数组（数组按换行拼接），上限 50000 字符。可选 `scene.setup` 使用相同类型与长度限制，在场景进入时执行一次；其变量由逐帧 draw 闭包捕获。
+- `needs` 不是 storyboard 输入键。code 场使用 Three 时在 setup 中创建图层，emit 根据 `api.three(` / `THREE` 自动推断并生成 composition 的内部 `needs`；params 场拒绝 `scene.setup`，其 Three 能力声明属于 recipe 维护字段 `template.needs.three`。
 - `scene.params` 的键与类型由该 recipe 的 `template.params` 决定；未知键、缺必填、类型不符、超出 `maxChars` / `maxItems` 都在编译期报 `PARAM_*`。
 - `scene.resources` 只属于 code 场；params 场的媒体资源走 `template.resources` + `template.needs`，`params.src` 在编译期改写为 `${kind}-${scene.id}` 资源名。
+- `uses.captions` 选择字幕配置，优先级高于 recipe captions、低于 CLI `--captions`。`uses.audio` 与 `recipe.audio` 使用同一字段契约，并对 recipe audio 做顶层浅合并；未提供的顶层键继承，嵌套 `duck` 不递归合并。
 - 场景未知键直接报错。
 
 ---
@@ -149,10 +146,10 @@ out/{composition,events,subs.srt,report}.json
 
 | 阶段 | 当前行为 |
 |---|---|
-| schema | 载入 recipe / 字体 manifest / Caption 契约并校验 ABI 1；校验 `mode` 与 `scene.code` / `scene.params` 的二选一；params 按 `template.params` 检查类型与上限；按 manifest 校验并补齐场景与模板的 font 资源；同时执行 `scene.code` 静态扫描 |
-| resolve | 解析 TTS 时长与词级时间、素材路径、BGM、SFX manifest；字体不在这里解析；TTS 为空时按 4.6 字/秒估算 |
+| schema | 载入 recipe / 字体 manifest / Caption 契约并校验 ABI 1；校验 `mode` 与 `scene.code` / `scene.params` 的二选一；解析可选 `setup`；params 按 `template.params` 检查类型与上限；按 manifest 校验并补齐 font 资源；对 `code` 与 `setup` 做静态扫描 |
+| resolve | 解析 TTS 时长与词级时间、素材路径、BGM、SFX manifest；有效 audio 已包含 `uses.audio` 的顶层覆盖；字体不在这里解析；TTS 为空时按 4.6 字/秒估算 |
 | plan | 求每场时长与起点；切 caption cue；生成场景相对逐字时间；params 场生成唯一内部单元 `template` |
-| emit | 按引用注入 kit/caption 源码；params 场在顶层内联 `draw(g, p)` 并传入整帧 `G0` 与 `scene.params`；收集 resources/needs/cues；冻结 params 与媒体资源名 |
+| emit | 按引用注入 kit/caption 源码；`scene.setup` 放在外层作用域并只执行一次，`scene.code` 内联进逐帧 draw；透传 `needs`；params 场内联 `draw(g, p)` 并传入 `G0` / `scene.params`；收集 resources/cues；冻结 params 与媒体资源名 |
 | check | params 场的 `TEMPLATE_FONTS_MISSING` / `TEMPLATE_FONT_UNDECLARED`、模板资源形状、媒体 `params.src` 必填；code 场沿用 `CODE_*` 静态规则 |
 | assemble | 视觉 scenes 与原始逻辑场的旁白/BGM/SFX 事件；BGM ducking；总时长。SRT 在 build 中直接按 planned cues 生成 |
 
@@ -203,37 +200,35 @@ emit 规则：
 - kit 按 `platform/kit/index.json` 的 `provides` 和 `requires` 递归解析，只注入当前场景引用到的命名空间；params 场额外固定注入 `env` / `rng`。带 `payload` 的 kit 先注入数据文件再注入词法。
 - params 场把 `recipe.template.draw` 的源码按顶层函数内联，并把 `template.resources` 带进本场 `resources`。
 - code 场的 font 资源来自 `scene.resources`，作者显式声明需要哪些字体键；params 场的 font 资源来自 `template.resources`。字幕字体由字幕层单独追加。
-- `RULES` 只在含 `scene.code` 的场景注入；params 模板不接收 `RULES`。
+- `RULES` 只在含 `scene.code` 的场景注入；recipe 未声明 `rules` 时为 `{}`。params 模板不接收 `RULES`。
 - `render receipts` 只在采样模式注入；正式 `composition.json` 不含调试钩子。
 
-### 4.2 每个场景只有一个 draw
+### 4.2 可选 setup 与每帧 draw
 
-emit 固定生成：
+code 场的 `scene.setup` 被 emit 到外层作用域，进入场景时由引擎执行一次；随后 emit 返回逐帧 draw：
 
 ```js
+// 外层：TT / FONTS / RULES / resources 等
+const W = 1920;
+const H = 1080;
+// scene.setup：只执行一次，可创建并持有对象
+
 return (ctx, api) => {
   // 1. 重置 ink/text 回执
   // 2. scene.camera 线性缩放
-  // 3. code 场：scene.code（包一层 fillText 记账）
-  //    3D 场：上面的函数体先执行一次 setup，draw 调用它的返回值
-  //    params 场：draw(g, p)，g 是整帧 G0
+  // 3. scene.code：每帧执行，可捕获 setup 变量
   // 4. captions
   // 5. receipts（仅采样模式）
   // 场间转场不在这里绘制；随后生成独立双帧转场场
 };
 ```
 
-`scene.code` 有两种生成形状：
-
-- **普通场**：代码内联进逐帧 draw，每帧执行一次。
-- **3D 场**：代码里出现 `api.three(` 时改按引擎的两段式生成——`scene.code` 作为 setup 只跑一次，它的返回值被当作逐帧 draw；`needs` 自动补 `three`。setup 段只提供 `W` / `H` / `api` / `ctx`，逐帧段仍保留相机缩放、`fillText` 记账、字幕与回执。
-
-因此：
-
-- `api.three()` 只能写在 3D 场的 setup 段，场景必须以 `return (ctx, api) => {...}` 结束；
-- params 模板仍走 `template.needs.three: true`，不受影响；
-- params 模板的代码形状固定为顶层 `function draw(g, p) { ... }`：IIFE、`export` / `import` 一律拒绝；
-- `G0` 是整帧单元：`rect: {x:0,y:0,w:W,h:H}`，`g.api` / `g.t` / `g.sceneT` 每帧由 emit 写入。编译器不再附加模板级透明度包络；场景衔接只使用显式转场，模板内部动画由模板自己的时间函数决定。
+- 普通场景只写 `scene.code`，它内联进逐帧 draw，每帧执行一次。
+- 需要持久对象、解析 data、离屏缓冲或 Three 时，可增加 `scene.setup`。setup 不返回 draw；编译器已负责生成 draw 闭包。
+- code 场通过 `usesThree(setup, code)` 扫描 `api.three(` / `THREE` 自动开启 Three；Agent 不写 `scene.needs`，emit 将内部 needs 写到 composition scene。
+- params 场没有 `scene.setup`，通过 `template.needs.three: true` 声明模板能力；当前保留的三个 params 模板不使用 Three。
+- params 模板的代码形状固定为顶层 `function draw(g, p) { ... }`：`export` / `import` 一律拒绝。
+- `G0` 是整帧单元：`rect: {x:0,y:0,w:W,h:H}`，`g.api` / `g.t` / `g.sceneT` 每帧由 emit 写入。编译器不附加模板级透明度包络；场景衔接只使用显式转场，模板内部动画由模板自己的时间函数决定。
 
 ### 4.3 `scene.code` 静态扫描
 
@@ -314,7 +309,7 @@ sceneDur ──累加──► scene.start
 ```
 
 - 旁白：一场一个事件。
-- BGM：可按旁白区间切成相邻事件实现 ducking；无 duck 配置时用单事件 + 首尾淡入淡出。
+- BGM：可按旁白区间切成相邻事件实现 ducking；无 duck 配置时用单事件 + 首尾淡入淡出。`uses.audio` 在 resolve 前顶层浅覆盖 recipe.audio，因此无需修改 recipe 即可按片调整；general 未配置默认 BGM。
 - SFX：params 场可使用 `template.defaultSfx` / `template.sfxTrack` / 循环音效；任意场景也可显式写 `scene.sfx` 时间事件，全部在编译期展开为绝对时间事件；运行时不产生声音。
 - 生成式音频：`recipe.audio.generator = score|bgm` 时，`platform/audio` 在 emit 后把场景、cue 与生成式 `{ type, at|cue, offset }` 事件交给公共 DSP，生成缓存 WAV 再进入 assemble。`score` 输出已混好配乐与音效的 accompaniment，`bgm` 输出 music bed + effects；这些音轨已含人声 duck，不经过静态 BGM duck。预设与默认乐谱见 `platform/audio/README.md`，不使用音频素材 manifest。
 - 引擎不做 LUFS、母带归一、侧链压缩；响度属导出后工序。
@@ -337,7 +332,7 @@ sceneDur ──累加──► scene.start
 | `tt stills` / `probe` | 指定时刻 | 真实 ink/text/caption 框、亮度、单元可见性 | 全片时间连续性 |
 | `tt qa` | 仅 code 配方；params 固定模板跳过。一次 build + 一次浏览器会话；约 24 个采样帧，联系表 12 格复用其中大部分采样点（首尾追加），单会话约 24–30 帧 | 渲染异常与空墨迹（`RENDER_PAGE_ERROR` / `QA_INK_EMPTY`）、12 格视觉证据 | 全片逐帧无缺陷；安全框、碰撞、审美好坏 |
 | `tt det` | 编译产物 | 规范化 composition 的 SHA-256 指纹 | 像素一致、MP4 字节一致 |
-| `tt ci --baseline` | 10 条 recipe 的骨架 / 镜头参考合成片 | 编译指纹与构建状态回归；指纹变化提示人审后刷新 | 像素/视觉回归 |
+| `tt ci --baseline` | 4 条 recipe 的骨架，或 code 镜头参考合成片 | 编译指纹与构建状态回归；指纹变化提示人审后刷新 | 像素/视觉回归 |
 | `tt ci [--deep]` | 全货架 | 快速/深度全量回归；`--deep` 复用 `tt qa` 同一管线（params 跳过） | 真机联网、真实素材与导出验收 |
 
 ### 7.1 采样口径
@@ -376,7 +371,7 @@ sceneDur ──累加──► scene.start
 
 ### 7.4 baseline 的真实语义
 
-`tt ci --baseline` 对 params 型编译 `skeleton.storyboard.json`，对 code 型编译由 `ref-shots/` 合成的回归片；只记录每条 recipe 的编译指纹与构建状态到 `output/baseline.json`，不启浏览器、不采样、不存分数。构建失败是硬失败；指纹变化是复审提示，人审后 `--write` 刷新。它证明“编译产物是否稳定”，不证明像素或审美回归。
+`tt ci --baseline` 对当前货架的 code 与 params recipe 都编译 `skeleton.storyboard.json`。旧 ref-shots 已归档，不参与审计或 baseline。baseline 只记录每条 recipe 的编译指纹与构建状态到 `output/baseline.json`，不启浏览器、不采样、不存分数。构建失败是硬失败；指纹变化是复审提示，人审后 `--write` 刷新。它证明“编译产物是否稳定”，不证明像素或审美回归。
 
 ---
 
@@ -395,7 +390,7 @@ sceneDur ──累加──► scene.start
 | `tt det` | 编译指纹 |
 | `tt preview` | 只读预览 + 多帧画笔圈注；发送后写工程 `annotations/` 并关闭 |
 | `tt annotations [--all] [--ack [id]]` | 读取圈注批次：默认最新未处理批次；`--ack` 标记整批已处理 |
-| `tt lab [--recipe <id>] [--port N]` | code recipe 镜头参考实验室：`ref-shots/` 逐个走真实编译 + 引擎面板，可改代码重跑、不回写 |
+| `tt lab [--port N]` | Kit 实验室：预览公共绘制词法与转场，不承载旧 recipe ref-shots 审计 |
 | `tt ci [--deep] [--baseline]` | 快速/深度/基线回归 |
 | `tt recipe list / show / audit` | recipe 清单 / 详情（mode + template）/ 全量审计 |
 | `tt pack` | 打 Skill + 引擎干净分发包 |
@@ -423,10 +418,10 @@ sceneDur ──累加──► scene.start
 | 画幅 | Skill 仅开放 1920×1080@30 和 1080×1920@30 |
 | 轨道 / 多图层合成 | 不支持；只有顺序场景 |
 | 跨场景合成 | 支持 10 个固定双帧转场，含方向擦入 / 推移与 GL 风格图案转场；编译器生成独立 code scene，同时绘制前后完整画面；仅限 code 场边界 |
-| 3D | 引擎支持；`scene.code` 检测到 `api.three(` 时按两段式生成并自动补 `needs: ['three']`；params 模板需声明 `template.needs.three: true` |
+| 3D | 引擎支持；code 场在 `scene.setup` 中调用 `api.three()`，由 setup 创建对象、`scene.code` 逐帧绘制，emit 自动推断内部 needs；params 模板通过 `template.needs.three: true` 声明能力 |
 | 场景代码安全 | 无沙箱；可信作者输入，词法扫描只拦常见问题 |
-| 母带响度 | 不做 LUFS；导出后交给外部工具 |
-| 自动作曲 | 不做；BGM 从 manifest 选 |
+| 母带响度 | 不做 LUFS 测量、动态压缩或 FFmpeg 后处理；觉得偏轻时更换 TTS 音色 / 供应商 |
+| 作曲 / BGM | 支持 manifest BGM；配置 `audio.generator = score / bgm` 时可走本地生成式音频，不是外部自动作曲服务 |
 | 可视化编辑器 | 不做；只读预览 + 圈注 |
 | 实拍精剪 / 多机位 / 口播剪辑 | 不支持 |
 | 资源内存 | 池按 `src` 去重且不淘汰，长片驻留 |
@@ -438,24 +433,26 @@ sceneDur ──累加──► scene.start
 
 **运行时（Agent 直接读）**
 
-- `SKILL.md`：Agent 操作契约与路由
-- `recipes/*/recipe.json`、`recipe.md`、`skeleton.storyboard.json`：recipe 契约、创作纲要与建工程骨架
-- code 型 recipe 目录内的 `ref-shots/`：独立单场镜头参考（镜头参考文件头格式统一由 `SKILL.md` 定义）
-- `references/README.md`：运行时参考索引
-- `references/storyboard.md`：storyboard 契约
-- `references/ticktoon-authoring.md`：引擎级 scene API 与扩展契约
-- `references/authoring-code.md`：`scene.code` 写作、注入与验收
-- `references/qa.md`：交付前检查、12 格联系表读法
-- `references/iterate.md`：反馈、预览圈注与 TTS 语义
-- `docs/style-dictionary.md`：40 条风格描述词典（人读参考，不是 recipe 实现清单）
-- `references/pexels.md`：实拍素材检索、缓存与失败处理
-- `references/captions.md` / `mark.md` / `pen.md` / `board.md` / `newsbg.md` / `transition.md` / `progress.md` / `chart.md`：公共 kit 契约
+- `skills/ticktoon/SKILL.md`：主流程、分镜决策与交付边界
+- `skills/ticktoon/references/README.md`：按任务分类的参考索引
+- `skills/ticktoon/references/storyboard.md`：Agent 可写的 storyboard 契约
+- `skills/ticktoon/references/authoring-code.md`：Canvas、Three 与确定性绘制
+- `skills/ticktoon/references/qa.md` / `troubleshooting.md` / `iterate.md`：检查、排障与改稿
+- `recipes/*/recipe.md`、`skeleton.storyboard.json`：选中后的参数说明与工程起点
+- `skills/ticktoon/references/` 中实际使用的 kit / 素材文档
 
-**人类/开发（不进入运行时）**
+**人类/开发（不进入 Agent 常规读取路径）**
 
-- `docs/ARCHITECTURE.zh-CN.md`：本文件，当前架构与 QA 语义
-- `docs/AUDIO.md`：词级时间、空时长、响度边界
+- `docs/ARCHITECTURE.zh-CN.md`：当前架构与 QA 语义
+- `docs/ENGINE-SCENE-CONTRACT.md`：引擎 scene、注入与 composition 协议
+- `docs/RECIPE-DEVELOPMENT.md`：recipe 字段、模板、加载、审计与新增流程
+- `docs/TRANSITION-DEVELOPMENT.md`：双帧转场实现与时间映射
+- `docs/CAPTION-KIT-DEVELOPMENT.md`：字幕样式扩展与演示维护
+- `docs/KIT-DEVELOPMENT.md`：公共 kit 扩展约定
+- `docs/AUDIO.md`：词级时间、空时长与响度边界
 - `docs/PEXELS-PIPELINE.md`：Pexels 素材流水线
 - `README.md` / `README.zh-CN.md`：安装、命令与能力总览
+
+旧 code recipe 的 ref-shots 已移至仓库 `archive/ref-shots/`，不参与运行时、编译审计或发布。
 
 早期分析文档（`RECIPE-STRUCTURE`、`BENCHMARK-vs-competitors`、`RESEARCH-skills`）已移出仓库，归档在 `.cc-tasks/archive-2026-11-10/docs/`；它们是历史背景，不是当前规格。

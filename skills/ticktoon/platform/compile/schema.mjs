@@ -14,8 +14,9 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { Bag, isPlainObject } from './diag.mjs';
 import { normalizeCaption } from './captions.mjs';
-import { validateRecipe } from './recipe.mjs';
+import { validateRecipe, validateAudio } from './recipe.mjs';
 import { scanSceneCode } from './code-scan.mjs';
+import { scanSceneScope } from './code-scope.mjs';
 import { normalizeTransitionPreset } from './transitions.mjs';
 
 // code 与 params 是两种内容形态，由 recipe.mode 决定，同一场不能同时出现。
@@ -26,7 +27,7 @@ import { normalizeTransitionPreset } from './transitions.mjs';
  */
 export const MAX_CODE_CHARS = 50_000;
 
-export const SCENE_KEYS = ['id', 'narration', 'duration', 'camera', 'code', 'params', 'resources', 'note', 'transition', 'sfx'];
+export const SCENE_KEYS = ['id', 'narration', 'duration', 'targetDuration', 'camera', 'setup', 'code', 'params', 'resources', 'note', 'transition', 'sfx'];
 export const ROOT_KEYS = ['recipe', 'format', 'meta', 'scenes', 'uses'];
 export const SUPPORTED_FORMATS = [
   { w: 1920, h: 1080, fps: 30 },
@@ -530,22 +531,28 @@ export function normalizeStoryboard(input, catalog, captionOverride = null) {
     for (const error of recipe.recipeErrors || []) bag.error(error.code, error.path, error.msg);
   }
 
-  // 工程级覆盖：storyboard 顶层 `uses` 只放行字幕选择，用来让同一条 recipe
-  // 在不同成片里换字幕样式，不改 recipe 的默认契约。theme 已移除，显式报迁移错误。
+  // 工程级覆盖：字幕与 BGM 都属于公共能力，不绑定到某一种 code recipe。
   let storyboardCaption = null;
+  let storyboardAudio = null;
   if (input.uses !== undefined) {
     if (!isPlainObject(input.uses)) {
       bag.error('USES_TYPE', 'uses', 'uses 必须是对象');
     } else {
       for (const key of Object.keys(input.uses)) {
-        if (key !== 'captions') {
+        if (!['captions', 'audio'].includes(key)) {
           bag.error('USES_UNKNOWN_KEY', `uses.${key}`,
             key === 'theme'
               ? 'storyboard 不再支持 uses.theme：字体写在 scene.resources / template.resources，字幕用 uses.captions 或 CLI --captions'
-              : 'storyboard 的 uses 只支持 captions');
+              : 'storyboard 的 uses 支持 captions / audio');
         }
       }
       if (input.uses.captions !== undefined) storyboardCaption = input.uses.captions;
+      if (input.uses.audio !== undefined) {
+        storyboardAudio = input.uses.audio;
+        validateAudio(storyboardAudio, (code, _at, msg) => {
+          bag.error(code, 'uses.audio', msg.replaceAll('recipe.audio', 'uses.audio'));
+        });
+      }
     }
   }
 
@@ -593,6 +600,7 @@ export function normalizeStoryboard(input, catalog, captionOverride = null) {
     const recipeId = recipe?.id || input.recipe || '<recipe>';
     const mode = recipe?.mode || null;
     let code = null;
+    let setup = null;
     let params = null;
     let sceneResources = [];
 
@@ -610,11 +618,24 @@ export function normalizeStoryboard(input, catalog, captionOverride = null) {
       if (raw.code === undefined) {
         bag.error('SCENE_CODE_REQUIRED', `${at}.code`, `recipe ${recipeId} 是 code 模式：每场必须写 code`);
       }
+      if (raw.setup !== undefined) {
+        setup = normalizeSceneCode(raw.setup, bag, `${at}.setup`);
+      }
       sceneResources = normalizeSceneResources(raw.resources, bag, at, catalog);
+      for (const [source, label] of [[code, 'code'], [setup, 'setup']]) {
+        if (source === null) continue;
+        const scan = scanSceneCode(source, { sceneId: id || at, resources: sceneResources });
+        for (const error of scan.errors) bag.error(error.code, `${at}.${label}`, error.msg);
+        for (const warning of scan.warnings) bag.warn(warning.level || 'should', warning.code, `${at}.${label}`, warning.msg);
+      }
       if (code !== null) {
-        const scan = scanSceneCode(code, { sceneId: id || at, resources: sceneResources });
-        for (const error of scan.errors) bag.error(error.code, `${at}.code`, error.msg);
-        for (const warning of scan.warnings) bag.warn(warning.level || 'should', warning.code, `${at}.code`, warning.msg);
+        for (const error of scanSceneScope({ setup, code })) {
+          bag.error(
+            error.code || 'CODE_UNDEFINED_IDENTIFIER',
+            `${at}.${error.source}:${error.line}:${error.column}`,
+            error.message || `"${error.name}" is not defined`,
+          );
+        }
       }
     } else if (mode === 'params' || (!mode && raw.params !== undefined)) {
       if (raw.code !== undefined) {
@@ -624,6 +645,10 @@ export function normalizeStoryboard(input, catalog, captionOverride = null) {
       if (raw.resources !== undefined) {
         bag.error('SCENE_RESOURCES_IN_PARAMS_MODE', `${at}.resources`,
           `recipe ${recipeId} 的资源声明在 recipe.template.resources，scene.resources 只属于 code 模式`);
+      }
+      if (raw.setup !== undefined) {
+        bag.error('SCENE_SETUP_IN_PARAMS_MODE', at,
+          'params 场只写 scene.params，不支持 scene.setup');
       }
       if (!isPlainObject(raw.params)) {
         bag.error('SCENE_PARAMS_REQUIRED', `${at}.params`, `recipe ${recipeId} 是 params 模式：每场必须写 params 对象`);
@@ -636,10 +661,11 @@ export function normalizeStoryboard(input, catalog, captionOverride = null) {
 
     const hasNarration = typeof raw.narration === 'string' && raw.narration.trim() !== '';
     const hasDuration = raw.duration !== undefined && raw.duration !== null;
+    const hasTargetDuration = raw.targetDuration !== undefined && raw.targetDuration !== null;
 
     if (hasNarration && hasDuration) {
       bag.error('SCENE_DURATION_CONFLICT', `${at}`,
-        `有 narration 就不许写 duration：两个权威必然错位（改旁白时 duration 不会跟着变）。删掉 duration`);
+        `有 narration 就不许写 duration：两个权威必然错位（改旁白时 duration 不会跟着变）。要锁定画面时长请用 targetDuration`);
     }
     if (!hasNarration && !hasDuration) {
       bag.error('SCENE_NO_DURATION', `${at}`,
@@ -647,6 +673,16 @@ export function normalizeStoryboard(input, catalog, captionOverride = null) {
     }
     if (hasDuration && !(Number(raw.duration) > 0)) {
       bag.error('SCENE_DURATION_INVALID', `${at}.duration`, `duration 必须是正数，收到 ${JSON.stringify(raw.duration)}`);
+    }
+    if (hasTargetDuration) {
+      if (!hasNarration) {
+        bag.error('SCENE_TARGET_NO_NARRATION', `${at}.targetDuration`,
+          `targetDuration 是给旁白场锁定画面时长用的；静默场直接写 duration`);
+      }
+      if (!(Number(raw.targetDuration) > 0)) {
+        bag.error('SCENE_TARGET_INVALID', `${at}.targetDuration`,
+          `targetDuration 必须是正数秒，收到 ${JSON.stringify(raw.targetDuration)}`);
+      }
     }
 
     const transition = normalizeTransitionPreset(raw.transition, bag, `${at}.transition`);
@@ -674,7 +710,9 @@ export function normalizeStoryboard(input, catalog, captionOverride = null) {
       id,
       narration: hasNarration ? String(raw.narration) : null,
       duration: hasDuration ? Number(raw.duration) : null,
+      targetDuration: hasTargetDuration ? Number(raw.targetDuration) : null,
       camera,
+      setup,
       code,
       params,
       resources: sceneResources,
@@ -684,5 +722,5 @@ export function normalizeStoryboard(input, catalog, captionOverride = null) {
     });
   });
 
-  return { storyboard: out, bag, recipe, caption };
+  return { storyboard: out, bag, recipe, caption, audio: storyboardAudio };
 }

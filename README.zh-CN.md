@@ -26,27 +26,23 @@ LLM 只写一份 `storyboard.json`。平台把它编译成 protocol v1.0 `compos
 
 ## 能做什么
 
-recipe 覆盖讲解、叙事、快闪、突发新闻、数据竞速与实拍。每条要么用整幅 `scene.code` 承载内容，要么用固定模板承接 `scene.params`。`tt recipe list` 是随目录实时变化的唯一货架；下表是本仓库当前内置的一组。
+当前运行时有一个默认 code recipe `general`，以及三个固定模板 params recipe。没有匹配到固定模板时默认使用 `general`：code 场景可用 Canvas / Three 自由绘制并按需使用公共 kit；params 场景通过 `scene.params` 填写固定模板。`tt recipe list` 是随目录实时变化的唯一货架。
 
 **[查看示例作品](https://ticktoon.github.io/ticktoon-skill/showcase/)** — 完整视频及对应的 storyboard 源文件。
 
-| Recipe                 | 画面                                                         | 内容载体       | 适合                                       |
-| ---------------------- | ------------------------------------------------------------ | -------------- | ------------------------------------------ |
-| `whiteboard-explainer` | 白板 / 黑板，笔迹逐笔生长                                    | `scene.code`   | 机制、科普、步骤讲解                       |
-| `blackboard-lesson`    | 绿板粉笔，按课堂书写节拍推进                                 | `scene.code`   | 推导、课程、教学节奏                       |
-| `flash-cut`            | 硬切、大字、一句一场                                         | `scene.code`   | 观点、结论、促销节拍                       |
-| `flat-motion`          | 高饱和扁平色块、圆角人物与图标、弹性变形                     | `scene.code`   | 产品、品牌、应用功能与轻科普 MG            |
-| `crayon-guide`         | 暖米纸、蜡笔斜纹、人物与手绘图解                             | `scene.code`   | 教程、文化观点、对比、儿童科普             |
-| `paper-chronicle`      | 纸幕、仿古舆图、路线、印章、文书、岔路推演、纸偶、门阙与旗幡 | `scene.code`   | 历史、传记、神话与事件讲解，不依赖人物立绘 |
-| `news-broadcast`       | 固定竖版新闻卡：蓝色径向底、世界地图、流动线                 | `scene.params` | 突发快讯、标题 / 正文 / 来源               |
-| `bar-race`             | 深色竖版竞速榜、斜切标题、年份与倒影                         | `scene.params` | 2–18 个对象的排名竞速                      |
-| `footage`              | 满幅真实素材 + 硬短句                                        | `scene.params` | Pexels 或本地实拍混剪                      |
+| Recipe | 画面 | 内容载体 | 适合 |
+|---|---|---|---|
+| `general` | 自行编写 Canvas / Three 画面，不规定配色、版式或叙事风格 | `scene.code`，可选 `scene.setup` | 没有固定模板可匹配的视频、科普讲解、自定义图形、混合视觉风格、文字排版、图表、粒子与 3D |
+| `news-broadcast` | 固定竖版新闻卡：蓝色径向底、世界地图、流动线 | `scene.params` | 突发快讯、标题 / 正文 / 来源 |
+| `bar-race` | 深色竖版竞速榜、斜切标题、年份与倒影 | `scene.params` | 2–18 个对象的排名竞速 |
+| `footage` | 满幅真实素材 + 硬短句 | `scene.params` | Pexels 或本地实拍混剪 |
 
 除此之外：
 
-- **带 kit 的场景代码**——`TT.text`、`TT.pen`、`TT.mark`、`TT.board`、`TT.geom`、`TT.chart`、`TT.newsBg`、`TT.chronicle`、`TT.anatomy` 等；编译器只注入场景实际用到的成员，转场边界另注入 `TT.transition` 生成双帧合成场。
-- **6 种字幕样式 + `none`**——plain、perchar、karaoke、collage、vertical、tornpaper，支持逐字时间与主体避让。
-- **旁白与声音**——内部自动选择：火山凭证齐备时用 Volc TTS，否则零密钥 Edge TTS；BGM/SFX 支持淡入淡出与人声闪避。
+- **自由 Canvas / Three 与可选 setup**——在 `scene.setup` 中一次初始化持久对象，在 `scene.code` 中逐帧绘制；3D 场景显式声明 `"needs": ["three"]`。
+- **可选 kit**——`TT.text`、`TT.pen`、`TT.mark`、`TT.board`、`TT.geom`、`TT.chart`、`TT.newsBg`、`TT.chronicle`、`TT.anatomy` 等；编译器只注入场景实际用到的成员，转场边界另注入 `TT.transition` 生成双帧合成场。
+- **可选字幕：6 种样式 + `none`**——plain、perchar、karaoke、collage、vertical、tornpaper，支持逐字时间与主体避让。
+- **旁白与声音**——TTS 内部自动选择：火山凭证齐备时用 Volc，否则零密钥 Edge；BGM/SFX 可选，支持淡入淡出、人声闪避和单片 `uses.audio` 覆盖。
 - **实拍素材**——Pexels 检索、下载、署名与缓存；无 key 或失败直接报错，本地视频不需要 key。
 - **预览与审片**——只读预览、静帧、probe 凭据；预览页可逐帧画笔圈注，发送后立即把批次交给 Agent 解读修改；重编译后重新预览，开始下一轮。
 - **质量门禁**——`tt qa` 只做轻门禁：`RENDER_PAGE_ERROR` 与 `QA_INK_EMPTY` 两项 must 检查，并输出 12 格联系表；`tt det` 检查编译确定性。QA 只用于 `code` 配方；固定 `params` 模板跳过抽帧，直接 preview。
@@ -87,9 +83,9 @@ npm install && node scripts/doctor.mjs --install
 
 > 帮我做个突发新闻视频
 
-> 使用 ticktoon-skill，做一个 60 秒的白板科普视频，讲复利，面向完全不了解理财的观众。
+> 使用 ticktoon-skill，做一个 60 秒的科普视频，讲复利，面向完全不了解理财的观众。结合动态文字和清晰图表，视觉方向按内容选择。
 
-> 使用 paper-chronicle，做一集 60–90 秒的《刘邦为什么放走刑徒？》。
+> 使用 ticktoon-skill，做一集 60–90 秒的《刘邦为什么放走刑徒？》，用地图、文书和克制的符号化人物来讲故事。
 
 作品生成后，WorkBuddy 会给出预览地址。你可以播放、逐帧检查，也可以继续在对话中要求修改；下图展示了创作、圈注修复与审片连在一起的工作方式。
 
@@ -104,7 +100,7 @@ npm install && node scripts/doctor.mjs --install
 | 层          | 位置                     | 职责                                                                                                          | Agent 何时读    |
 | ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------------- | --------------- |
 | 操作契约    | `SKILL.md`               | 路由、创作闭环、红线、交付自检                                                                                | 每次任务        |
-| recipe 规范 | `recipes/<id>/`          | `recipe.json`、`recipe.md`、`skeleton.storyboard.json`；code 型另有 `ref-shots/`，params 型另有 `template.js` | 只读选中的 1 条 |
+| recipe 规范 | `recipes/<id>/`          | `recipe.json`、`skeleton.storyboard.json`、可选 `recipe.md`；params 型另有 `template.js` | params 按需读文档；general 不需要固定风格纲要 |
 | 运行时参考  | `references/`            | `scene.code` 与公共 kit 的 API 手册                                                                           | 需要时读 1 篇   |
 | 内容        | `<工程>/storyboard.json` | 本片场景、旁白、字幕、素材、code、params                                                                      | **写**          |
 
@@ -114,22 +110,22 @@ npm install && node scripts/doctor.mjs --install
 
 | 单位       | 位置            | 它负责                                                                                                                                                    | 它不负责         |
 | ---------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| **recipe** | `recipes/`      | 一类成片的规范：`mode`、`rules`、`captions`、`audio`；params 型还负责 `template`（`draw / params / resources / needs / defaultSfx / sfxTrack / inkless`） | 内容、叙事、绘制 |
-| **kit**    | `platform/kit/` | 可复用的绘制词法：文字、笔、标注、舞台、几何/相机、转场、字幕、新闻背景、纸上剧场、解剖                                                                   | 构图、题材       |
+| **recipe** | `recipes/`      | `mode` 与可选 `rules`、`captions`、`audio`、`pacing`；params 型必须有 `rules`，并负责 `template`（`draw / params / resources / needs / defaultSfx / sfxTrack / inkless`） | 内容、叙事、绘制；general 不拥有统一画风 |
+| **kit**    | `platform/kit/` | 可选的复用绘制词法：文字、笔、标注、舞台、几何/相机、转场、字幕、新闻背景、纸上剧场、解剖                                                                 | 构图、题材       |
 
-recipe 只有两种模式，同一条 recipe 内不混用：`mode: "code"` 由场景写 `scene.code` 调用公共 kit；`mode: "params"` 由场景写 `scene.params`，画面交给 recipe 自带的 `template.js` 画定。字体不写进 recipe：字体库由 `assets/fonts/manifest.json` 定义，code 场在 `scene.resources` 里声明 `{"type":"font","name":"<manifest 键>"}`（`src` 由编译期补齐），params 模板把字体键写死在模板代码并在 `template.resources` 声明。颜色由 kit 自带默认值或 `scene.code` 直接写 hex，背景由 `scene.code` / 模板自己铺满。所有取值静态可追踪。
+recipe 只有两种模式：`mode: "code"` 由场景写 `scene.code`，可加一次性 `scene.setup`，并按需调用公共 kit 与 Three；code recipe 的 `rules` 可省略，general 就没有 rules，此时 `RULES` 为 `{}`，不存在隐藏的白板约束。`mode: "params"` 由场景写 `scene.params`，画面交给 recipe 自带的 `template.js` 画定。字体不写进 recipe：字体库由 `assets/fonts/manifest.json` 定义，code 场在 `scene.resources` 里声明 `{"type":"font","name":"<manifest 键>"}`（`src` 由编译期补齐），params 模板把字体键写死在模板代码并在 `template.resources` 声明。颜色由 kit 自带默认值或 `scene.code` 直接写 hex，背景由 `scene.code` / 模板自己铺满。所有取值静态可追踪。
 
 ## 创作流程
 
-创作模型刻意保持单一：一份 storyboard、一条编译链、一条同步渲染路径。storyboard 是唯一手写文件；recipe 给生产规范，params 型 recipe 自带固定模板，kit 给绘制词法。
+创作模型刻意保持单一：一份 storyboard、一条编译链、一条同步渲染路径。storyboard 是唯一手写文件；recipe 给技术契约和可选默认值，params 型 recipe 自带固定模板，kit 提供可选绘制词法。
 
 ```text
 用户需求
    ↓
-SKILL.md ── 选 recipe，读它的 recipe.md / skeleton
+SKILL.md ── 选 recipe，按模式读必要的 storyboard / params 文档
    ↓
 storyboard.json                  ← Agent 唯一手写的文件
-   ├─ scene.code                 code 型 recipe：整幅画面内容
+   ├─ scene.code + 可选 setup           general：自定义 Canvas / Three 画面
    └─ scene.params               params 型 recipe：交给 recipe 模板的字段
    ↓
 schema → resolve → plan → emit → check → assemble
@@ -156,10 +152,10 @@ ticktoon tick(t)                 同一条同步渲染路径
 关键边界：
 
 - **manifest 只服务内置资产**（font / bgm / sfx），它们用稳定语义键引用，换文件不改 storyboard。image / video / data 是某部片子的临时素材，src 直接写路径（如 `skill:assets/data/foo.json`），不进 manifest。
-- **引擎不解析 `data`**：只把文件原样读成字符串并按 src 缓存。格式含义由上层 `scene.code` / kit 决定（例如 `JSON.parse(api.data(name))`，建议在 setup 阶段解析一次并缓存，别每帧解析）。因此大素材（插值数据、图表数据、配置、字幕、LUT）应外置成 data 文件，不要塞进 `scene.code`——后者有 50000 字符上限。
+- **引擎不解析 `data`**：只把文件原样读成字符串并按 src 缓存。格式含义由上层 `scene.setup` / `scene.code` / kit 决定（例如 `JSON.parse(api.data(name))`，建议在 `scene.setup` 解析一次并由 draw 捕获，别每帧解析）。因此大素材（插值数据、图表数据、配置、字幕、LUT）应外置成 data 文件，不要塞进 `scene.code` 或 `scene.setup`——两者各有 50000 字符上限。
 - 只调用 `api.img` / `api.video` / `api.data` 引用本场声明过的资源；未声明会在编译期报 `CODE_RESOURCE_MISSING`。
 
-编译是确定性的：同一份 storyboard 与相同输入产出同一份 `composition.json`，由 `tt det` 验证。渐进式披露也是设计的一部分：`SKILL.md` 只做路由，选好 recipe 后读它的 `recipe.md` 和 `skeleton.storyboard.json`；code 型再读一两个 `ref-shots/`，`references/` 按需一次读一篇。
+编译是确定性的：同一份 storyboard 与相同输入产出同一份 `composition.json`，由 `tt det` 验证。渐进式披露也是设计的一部分：`SKILL.md` 只做路由，随后读 storyboard 契约；params 型再读对应模板文档。`references/` 按需一次读一篇。
 
 ## 双帧转场：真正的场间合成
 
@@ -196,7 +192,7 @@ pause → seek(t) → await video.settle(t) → 同步 tick(t) 重绘 → PNG
 
 机器只做轻门禁：`RENDER_PAGE_ERROR` 与 `QA_INK_EMPTY`（场景单元执行了却没有可见墨迹）。安全框、碰撞、文字互压、字幕带、对比度、停留时间都不自动打分——交给联系表和人 / Agent 判断。报告里只留真实命中的问题，不保留降级检查。
 
-**两种 QA 技术路线对比**（本机实测，27 帧 flash-cut；Ticktoon 数据含 build）：
+**两种 QA 技术路线对比**（本机实测，27 帧 code 场景；Ticktoon 数据含 build）：
 
 | 项目 | Playwright 截图方案 | Ticktoon Canvas 方案 |
 |---|---|---|
@@ -231,7 +227,7 @@ pause → seek(t) → await video.settle(t) → 同步 tick(t) 重绘 → PNG
 不使用 Agent，或需要单独排查编译、预览、QA 与导出问题时，可以手动运行下面的命令。日常在 WorkBuddy 中创作不需要逐条执行。
 
 ```bash
-node platform/cli.mjs new my-video --recipe whiteboard-explainer   # 建工程
+node platform/cli.mjs new my-video --recipe general              # 建工程
 node platform/cli.mjs build --dir my-video                          # 编译并自动生成真实音轨
 node platform/cli.mjs stills 0.6 3.1 9.4 --dir my-video             # 静帧 + 布局凭据
 node platform/cli.mjs preview --dir my-video --port 5123            # 只读预览
@@ -247,13 +243,13 @@ node platform/cli.mjs export --dir my-video                       # 直接导出
 
 | 命令                                           | 作用                                                                       |
 | ---------------------------------------------- | -------------------------------------------------------------------------- |
-| `tt recipe list / show <id> / audit`           | 列出 recipe、查看单条契约（mode / template）、全量审计骨架与示例           |
+| `tt recipe list / show <id> / audit`           | 列出 recipe、查看单条契约（mode / template）、审计骨架           |
 | `tt annotations [--wait] [--all] [--ack [id]]` | 读取圈注批次；`--wait` 等待下一批，`--ack` 标记整批已处理                  |
-| `tt lab [--recipe <id>] [--port N]`            | 启动镜头参考与 Kit 实验室：真实 build + 引擎预览；可改代码重跑，不回写文件 |
-| `tt ci [--deep]`                               | 全量回归：audit + 双编译确定性；`--deep` 对每条 code recipe 跑 QA（params 跳过） |
-| `tt ci --baseline [--write]`                   | 对比骨架 / 镜头参考合成片的编译指纹；人审后刷新基线                        |
+| `tt lab [--port N]`                            | 启动 Kit 实验室：真实 build + 引擎预览 |
+| `tt ci [--deep]`                               | 全量回归：audit + 双编译确定性；`--deep` 对 code 场景跑 QA（params 跳过） |
+| `tt ci --baseline [--write]`                   | 对比骨架编译指纹；人审后刷新基线                    |
 
-### 镜头与 Kit 实验室
+### Kit 实验室
 
 ```bash
 # Node 方式
@@ -265,7 +261,6 @@ npm run tt -- lab --port 5199
 
 启动后可访问：
 
-- `http://127.0.0.1:5199/`：recipe 的 `ref-shots/` 镜头参考实验室。
 - `http://127.0.0.1:5199/kit`：Kit Lab，调试公共绘制词法和转场。
 
 未指定 `--port` 时默认使用 5125。
@@ -277,28 +272,28 @@ ticktoon-skill/
 ├── skills/
 │   └── ticktoon/                # 可安装的 skill 本体（`npx skills add` 的安装目标）
 │       ├── SKILL.md             # Agent 入口：路由、闭环、红线
-│       ├── recipes/             # 内置 recipe：规范、文档、骨架、ref-shots
-│       │   ├── whiteboard-explainer/
-│       │   │   ├── recipe.json  # mode / rules / captions / audio
-│       │   │   ├── recipe.md    # 创作纲要 + 画法规范
-│       │   │   ├── skeleton.storyboard.json
-│       │   │   └── ref-shots/*.js
+│       ├── recipes/             # general + 三个 params recipe
+│       │   ├── general/
+│       │   │   ├── recipe.json  # mode: code；无审美 rules / 字幕 / 音频默认值
+│       │   │   ├── recipe.md    # 简短技术边界
+│       │   │   └── skeleton.storyboard.json
 │       │   ├── news-broadcast/
-│       │   │   ├── recipe.json  # mode: params + template 契约
+│       │   │   ├── recipe.json  # mode: params + rules + template 契约
 │       │   │   ├── template.js  # 固定满幅模板：draw(g, p)
 │       │   │   ├── recipe.md
 │       │   │   └── skeleton.storyboard.json
-│       │   └── ...
+│       │   └── ...              # bar-race / footage
 │       ├── references/          # 运行时 API 手册：storyboard、scene code、kit
 │       ├── platform/
 │       │   ├── compile/         # schema → resolve → plan → emit → check → assemble
 │       │   ├── inspect/         # stills、probe、qa、det
-│       │   ├── project/         # new、build、audit、ref-shots
+│       │   ├── project/         # new、build、audit、regression
 │       │   ├── kit/             # 公共 kit 命名空间 + 字幕样式
 │       │   └── preview/         # 只读预览 + 画笔圈注
 │       ├── scripts/             # render、doctor、auth、snapshot
 │       └── assets/              # 资产 manifest、catalog、checksums（二进制由 ticktoon-assets 恢复）
 ├── assets/                      # npm 包 `ticktoon-assets` 的源：字体、BGM、SFX、示例图片
+├── archive/                     # 退出运行时的 code recipes / ref-shots；不注册、不打包
 ├── docs/                        # 人类 / 开发文档（不参与运行时）
 └── showcase/                    # GitHub Pages 示例页；不打包进 skill
 ```

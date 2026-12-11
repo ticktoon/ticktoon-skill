@@ -17,6 +17,7 @@ import { createTts } from './compile/tts.mjs';
 import { renderStills } from './inspect/stills.mjs';
 import { probeFrame } from './inspect/probe.mjs';
 import { auditRecipe } from './project/audit.mjs';
+import { recipeShowView } from './project/recipe-view.mjs';
 import { runFilmQuality } from './inspect/quality.mjs';
 import { runBaseline } from './inspect/baseline.mjs';
 import { fetchProjectAssets } from '../scripts/providers/asset-fetch.mjs';
@@ -387,7 +388,7 @@ async function cmdRecipeAudit() {
   } else {
     console.log('');
     for (const result of results) {
-      const tail = result.mode === 'code' ? `镜头参考 ${result.refShots}` : `单元 ${result.units}`;
+      const tail = `单元 ${result.units}`;
       console.log(`${result.ok ? '✓' : '✗'} ${result.id}  ${result.mode}  ${result.duration}s / ${result.scenes} 场 / ${tail}`);
       for (const check of result.checks) {
         if (!check.pass) console.log(`   ✗ [${check.code}] ${check.msg}`);
@@ -400,9 +401,9 @@ async function cmdRecipeAudit() {
 
 async function cmdNew() {
   const target = positional()[0];
-  const recipe = flagValue('recipe');
-  if (!target || !recipe) {
-    console.error('用法：tt new <目录> --recipe whiteboard-explainer');
+  const recipe = flagValue('recipe') || 'general';
+  if (!target) {
+    console.error('用法：tt new <目录> [--recipe general]');
     process.exit(1);
   }
   const catalog = loadCatalog(ROOT);
@@ -410,7 +411,7 @@ async function cmdNew() {
     const { target: file, mode } = newProject({ dir: path.resolve(target), recipe, catalog });
     console.log(`已创建 ${file}`);
     if (mode === 'code') {
-      console.log('下一步：读 recipe 的 recipe.md / ref-shots/，然后在 storyboard.json 里写 scene.code');
+      console.log('下一步：在 storyboard.json 里写 scene.code；需要时按需读 references/ 中的 kit 文档');
     } else {
       console.log('下一步：改 storyboard.json 的 scene.params');
     }
@@ -734,7 +735,7 @@ async function cmdCi() {
       if (!ok) row.ok = false;
     };
     const audit = await auditRecipe({ root: ROOT, catalog, id });
-    const auditTail = audit.mode === 'code' ? `镜头参考 ${audit.refShots}` : `单元 ${audit.units}`;
+    const auditTail = `单元 ${audit.units}`;
     add('audit', audit.ok, `${audit.mode} / ${audit.duration}s / ${audit.scenes} 场 / ${auditTail}`);
 
     if (audit.ok) {
@@ -838,22 +839,7 @@ function cmdRecipeShow() {
     console.error(`未知 recipe "${id ?? ''}"；可用：${[...catalog.recipes.keys()].join(' / ')}`);
     process.exit(1);
   }
-  const { drawSource: _drawSource, ...template } = recipe.template || {};
-  const view = {
-    id: recipe.id,
-    abi: recipe.abi || null,
-    mode: recipe.mode || null,
-    name: recipe.name,
-    keywords: recipe.keywords || [],
-    when: recipe.when || [],
-    notWhen: recipe.notWhen || [],
-    template: recipe.mode === 'params' ? template : null,
-    rules: recipe.rules ?? null,
-    captions: recipe.captions ?? null,
-    audio: recipe.audio ?? null,
-    pacing: recipe.pacing ?? null,
-    recipeErrors: recipe.recipeErrors ?? [],
-  };
+  const view = recipeShowView(recipe, { dev: hasFlag('dev') });
   if (json) {
     console.log(JSON.stringify(view, null, 2));
     return;
@@ -865,17 +851,19 @@ function cmdRecipeShow() {
   };
   console.log('');
   console.log(`  ${view.id}  ${view.name || ''}`);
-  console.log(`  abi     ${view.abi}`);
   console.log(`  mode    ${view.mode}`);
-  console.log(`  template ${view.template?.draw || '-'}`);
+  if (view.abi) console.log(`  abi     ${view.abi}`);
   if (view.keywords.length) console.log(`  keywords ${view.keywords.join(' / ')}`);
   printConditions('when', view.when);
   printConditions('not', view.notWhen);
-  pretty('rules', view.rules);
+  pretty('params', view.params);
   pretty('captions', view.captions);
   pretty('audio', view.audio);
   pretty('pacing', view.pacing);
-  pretty('template', view.template);
+  if (hasFlag('dev')) {
+    pretty('rules', view.rules);
+    pretty('template', view.template);
+  }
   if (view.recipeErrors.length) {
     console.log('\n  recipe 校验错误');
     for (const error of view.recipeErrors) console.log(`    ✗ [${error.code}] ${error.msg}`);
@@ -925,9 +913,9 @@ function usage() {
   tt det [--twice] [--verify H]   确定性指纹
   tt export [--dir <工程>] [-o <文件.mp4>]  直接导出当前 composition；不重新 build / TTS / det
   tt preview [--port N]           首次以后台任务启动；复用时输出 ready 即返回
-  tt lab [--port N] [--recipe <id>]   code recipe 镜头参考实验室：真实编译 + 引擎预览，可改代码重跑
+  tt lab [--port N]                  Kit 实验室：公共绘制词法与转场预览
   tt annotations [--wait] [--all] [--ack [id]]  读取圈注；--wait 作为后台任务全局等待下一批并带回结果及所属工程
-  tt recipe list / show <id> / audit   recipe 货架（id/名称/关键词/when）/ 单条详情（mode+rules+template）/ 全量审计（骨架 + 示例）
+  tt recipe list / show <id> [--dev] / audit   recipe 货架 / 创作参数（--dev 显示维护契约）/ 全量审计
   tt ci [--deep] [--count N]      全量回归：audit + 逐条 det 两次；--deep 复用 tt qa 管线（params 自动跳过）
   tt ci --baseline [--write]       recipe 骨架 / 示例合成片的编译指纹与构建状态基线（新 recipe 自动纳入）；--write 刷新基线
 

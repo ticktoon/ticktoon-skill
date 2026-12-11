@@ -13,12 +13,46 @@ import { renderPlan, writeWav as writeMusicWav } from './upstream/music.mjs';
 import { renderSfx } from './upstream/sound.mjs';
 import chronicleScore from './presets/chronicle-score.mjs';
 import chronicleSound from './presets/chronicle-sound.mjs';
+import blackgoldScore from './presets/blackgold-score.mjs';
+import blackgoldSound from './presets/blackgold-sound.mjs';
 
-const ADAPTER_VERSION = 1;
+const ADAPTER_VERSION = 4;
 process.env.BV_LANG ||= 'zh';
 const PRESETS = {
   chronicle: { score: chronicleScore, sound: chronicleSound },
+  blackgold: { score: blackgoldScore, sound: blackgoldSound },
 };
+
+// 总线：先把整体推到目标 RMS，再软限幅，最后归一到 -0.7 dBFS
+function master(L, R) {
+  const n = L.length;
+  let sum = 0;
+  let peak = 0;
+  for (let i = 0; i < n; i += 1) {
+    sum += L[i] * L[i] + R[i] * R[i];
+    const a = Math.abs(L[i]);
+    const b = Math.abs(R[i]);
+    if (a > peak) peak = a;
+    if (b > peak) peak = b;
+  }
+  const rms = Math.sqrt(sum / (2 * n));
+  const g = Math.min(5, Math.max(1, 0.09 / Math.max(rms, 1e-5)));
+  let p2 = 0;
+  for (let i = 0; i < n; i += 1) {
+    L[i] = Math.tanh(L[i] * g * 1.06);
+    R[i] = Math.tanh(R[i] * g * 1.06);
+    const a = Math.abs(L[i]);
+    const b = Math.abs(R[i]);
+    if (a > p2) p2 = a;
+    if (b > p2) p2 = b;
+  }
+  const g2 = 0.80 / Math.max(p2, 1e-6);
+  for (let i = 0; i < n; i += 1) {
+    L[i] *= g2;
+    R[i] *= g2;
+  }
+  return { rms, peak, gain: g * g2 };
+}
 
 function narrationLines(planned) {
   const lines = [];
@@ -128,6 +162,7 @@ export async function generateProjectAudio({ recipe, planned, emitted, audioDir 
     const src = `job:audio/${filename}`;
     if (existsSync(file)) return { events: [event(src, plan.duration, 'bgm')], info: { cached: true, mode } };
     const rendered = renderPlan(plan, { score: preset.score, palette: palette.sound, voice: plan.voice });
+    master(rendered.L, rendered.R);
     writeMusicWav(file, rendered.L, rendered.R);
     return {
       events: [event(src, plan.duration, 'bgm')],
@@ -162,6 +197,7 @@ export async function generateProjectAudio({ recipe, planned, emitted, audioDir 
   if (!existsSync(effectFile)) {
     const palette = PRESETS[audio.soundPreset || 'chronicle']?.sound;
     const rendered = renderSfx(plan, palette, plan.duration, seed);
+    master(rendered.L, rendered.R);
     writeMusicWav(effectFile, rendered.L, rendered.R);
     cached = false;
   }

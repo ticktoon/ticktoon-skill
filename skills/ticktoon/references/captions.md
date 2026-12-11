@@ -1,18 +1,13 @@
 # Captions · 字幕样式 kit
 
-字幕系统由**公共排版层 + 七个绘制样式**组成。recipe 只选择样式和参数；字体解析、逐字时间轴、多行量测、位置、安全区、淡入淡出和主体避让都由 `TT.captionKit` 统一处理。
+字幕是可选公共能力，由**公共排版层 + 六个绘制样式与 `none`** 组成。recipe 或 storyboard 选择样式和参数；字体解析、逐字时间轴、多行量测、位置、安全区、淡入淡出和主体避让都由 `TT.captionKit` 统一处理。general 默认不绑定字幕样式；不写 `uses.captions`、CLI `--captions` 或 recipe `captions` 时不生成字幕。
 
-```text
-recipe.uses.captions / CLI --captions
-                ↓
-platform/compile/captions.mjs       校验、默认值、字体资源
-                ↓
-platform/kit/captions/core.js       公共排版与避障模型
-                ↓
-platform/kit/captions/styles/*.js       各样式只负责盒型参数与绘制
-```
+字幕使用旁白产生的 cue 和 `chars[].start/end`，在场景元素之后绘制，不进入相机变换。横屏 `1920×1080` 与竖屏 `1080×1920` 共用同一套逻辑坐标规则。
 
-字幕使用 plan 阶段生成的 cue 和 `chars[].start/end`，在场景元素之后绘制，不进入相机变换。横屏 `1920×1080` 与竖屏 `1080×1920` 共用同一套逻辑坐标规则。
+两条边界：
+
+- **不要在 `scene.code` 里自绘字幕**。有 `narration` 就一定有 cue（含逐字时间），自绘等于同时放弃逐字、字体解析、安全框与主体避让，还会和 kit 字幕叠成两层。
+- **跨场转场会裁掉后一场的头部**，该场的 cue 与 `chars[]` 已按被借走的时长同步前移，字幕不会滞后；这是编译期行为，不需要在场景里做补偿。
 
 ## 快速使用
 
@@ -26,7 +21,7 @@ platform/kit/captions/styles/*.js       各样式只负责盒型参数与绘制
 }
 ```
 
-也可以是参数对象；未填参数使用 recipe `captions` 与样式默认值：
+也可以是参数对象；未填参数使用样式与平台默认值：
 
 ```json
 {
@@ -53,7 +48,7 @@ node "$SKILL_DIR/platform/cli.mjs" stills 1.4 2.2 \
   --captions collage
 ```
 
-配置优先级为 **CLI `--captions` → storyboard `uses.captions` → recipe `captions`**。
+配置来源优先级为 **CLI `--captions` → storyboard `uses.captions` → recipe `captions`**。高优先级配置整体替代低优先级配置，不是把对象逐字段深合并；所选对象内部未提供的字段使用样式与平台默认值。
 
 ## 六种样式
 
@@ -124,13 +119,13 @@ node "$SKILL_DIR/platform/cli.mjs" stills 1.4 2.2 \
 
 | 值 | 含义 |
 |---|---|
-| `bottom` | 水平居中，顶部从 recipe `captions.top`（通常画高的 78%–80%）开始 |
+| `bottom` | 水平居中，顶部从 `captions.top` 开始；未配置时平台默认 `0.78H` |
 | `top` | 水平居中，贴安全区顶部 |
 | `center` | 画面中心 |
 | `auto` | 从九个候选位置中选择与主体障碍重叠最少的位置 |
 | `{ "x": 0.66, "y": 0.43 }` | 字幕盒中心的归一化坐标；`(0,0)` 为左上，`(1,1)` 为右下 |
 
-所有位置都会被 `recipe.rules.safeMargin` 约束在画面安全区内。归一化坐标同时适用于横屏和竖屏，不需要分别写像素值。显式坐标是固定构图指令；`avoid` 的自动评分只在 `at: "auto"` 时进行，因此指定坐标时仍应把字幕放在主体之外。
+所有位置都会被 `recipe.rules.safeMargin`（未配置时使用平台默认值 `0.055`）约束在画面安全区内。归一化坐标同时适用于横屏和竖屏，不需要分别写像素值。显式坐标是固定构图指令；`avoid` 的自动评分只在 `at: "auto"` 时进行，因此指定坐标时仍应把字幕放在主体之外。
 
 ## 主体避让
 
@@ -174,71 +169,3 @@ node "$SKILL_DIR/platform/cli.mjs" stills 1.4 2.2 \
 | `StarLovePencil` | StarLovePencil | `ZZJZDB.woff2` | 400；自动铅笔手写感，适合手账、圈注与草稿 |
 
 资源键与 FontFace 族名一律用 manifest 键；manifest 的 `family` 只做说明，不写进 `captions.font`。
-
-## 添加新样式
-
-只需新增 `platform/kit/captions/styles/pill.js`。catalog 会按文件名自动注册 `pill`，不需要修改 emit、字体加载、cue 计划或位置代码。
-
-```js
-/** pill：只定义盒型和绘制；排版、逐字坐标、位置与淡出全部来自 kit。 */
-(() => {
-  CAPTIONS.pill = (c) => TT.captionKit.render(c, {
-    padX: 28,
-    padY: 12,
-    fadeIn: 0.12,
-    fadeOut: 0.12,
-  }, (m) => {
-    const { ctx, o, f, rect } = m;
-    ctx.fillStyle = o.background || 'rgba(12,18,24,0.88)';
-    TT.captionKit.rounded(ctx, rect.x, rect.y, rect.w, rect.h, rect.h / 2);
-    ctx.fillStyle = o.color || '#FFFFFF';
-    TT.captionKit.eachChar(m, (ch) => {
-      if (c.sceneT < ch.start) return;
-      ctx.fillText(ch.text, ch.x, ch.baseline);
-    });
-  });
-})();
-```
-
-如需不同的默认 `font / at / band`，在 `platform/compile/captions.mjs` 的 `CAPTION_STYLE_DEFAULTS` 加一项即可。若需要新公共参数，再在同一文件的 `COMMON_KEYS` 和校验中加入契约。
-
-`TT.captionKit.render(c, spec, draw)` 的 `draw(model)` 常用字段：
-
-| 字段 | 内容 |
-|---|---|
-| `c` / `ctx` / `o` | 调用上下文、canvas context、归一化后的字幕参数 |
-| `cue` / `t` / `alpha` | 当前 cue、cue 内时间、整体包络透明度 |
-| `f` | 已解析字体，含 `css`、`size`、`ascent` |
-| `lines` | 行或竖排列；每项含 `chars`、`x`、`y`、`width`、`index` |
-| `rect` | 完成安全区和位置解析后的字幕盒 |
-| `originX` / `originY` / `lineHeight` | 内容原点与行 / 列距 |
-| `contentW` / `contentH` / `padX` / `padY` | 内容尺寸与内边距 |
-| `vertical` | 是否竖排 |
-
-字符对象含 `text`、`start`、`end`、`w`、`x`、`y`、`baseline`、`index` 和 `line`。公共 helper 包括 `eachChar`、`rounded`、`inkFor`、`noise` 和 `clamp`。样式不应重新实现字体选择、文本折行、safe area、`auto` 避障或 cue 包络。
-
-## 演示与验收
-
-七样式同文本演示使用同一句“字幕跟着声音，逐字亮起来。”，每段约 2.43 秒，总长约 17 秒；左上角标注样式名。
-
-```bash
-# 通过真实 buildProject 分别构建七段，再合并 composition；演示不请求 TTS。
-node scripts/demos/build-caption-kit.mjs
-
-# 浏览器 compositor 导出 MP4（按需执行）。
-node platform/cli.mjs export --dir output/caption-kit/project -o output/caption-kit/video.mp4
-
-# 各段中间帧，用于逐样式检查版式与安全区。
-node scripts/snapshot.mjs output/caption-kit/project/out/composition.json \
-  --shots -o output/caption-kit/stills
-
-# 全量 recipe 回归。
-node "$SKILL_DIR/platform/cli.mjs" recipe audit
-```
-
-产物位置：
-
-- `output/caption-kit/project/out/composition.json`：七样式同文本对照工程。
-- `output/caption-kit/styles/<style>/storyboard.json`：各样式单场源工程。
-- `output/caption-kit/stills/`：按合成时间抽出的检查帧。
-- `output/caption-kit/video.mp4`：仅在执行 render 后生成。

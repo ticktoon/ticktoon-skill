@@ -80,15 +80,18 @@ export async function buildProject({ root, dir, file = null, tts = null, write =
 
   const catalog = loadCatalog(root);
   const normalized = normalizeStoryboard(raw, catalog, captionOverride);
-  const { storyboard, bag: schemaBag, recipe, caption } = normalized;
+  const { storyboard, bag: schemaBag, recipe, caption, audio: audioOverride } = normalized;
   bag.errors.push(...schemaBag.errors);
   bag.warnings.push(...schemaBag.warnings);
+  const effectiveRecipe = audioOverride && recipe
+    ? { ...recipe, audio: { ...(recipe.audio || {}), ...audioOverride } }
+    : recipe;
 
   if (!bag.ok) {
     return finish({ ok: false, bag, outDir, write, report: { ok: false, status: 'failed', errors: bag.errors, warnings: bag.warnings } });
   }
 
-  const resolved = await resolveStoryboard({ storyboard, recipe, catalog, tts });
+  const resolved = await resolveStoryboard({ storyboard, recipe: effectiveRecipe, catalog, tts });
   bag.warnings.push(...resolved.warnings);
 
   const planned = planStoryboard({
@@ -138,7 +141,7 @@ export async function buildProject({ root, dir, file = null, tts = null, write =
   let generatedAudio = null;
   try {
     generatedAudio = await generateProjectAudio({
-      recipe, planned, emitted, resolved,
+      recipe: effectiveRecipe, planned, emitted, resolved,
       audioDir: audioDir || (write ? path.join(outDir, 'audio') : path.join(root, 'output', 'audio')),
     });
     for (const msg of generatedAudio?.info?.warnings || []) {
@@ -154,9 +157,13 @@ export async function buildProject({ root, dir, file = null, tts = null, write =
     generatedAudio,
     format: storyboard.format,
     bag,
+    overrunIds: new Set(planned.scenes.filter((scene) => scene.overrun).map((scene) => scene.id)),
   });
 
-  const engineCheck = await validateWithEngine(root, composition);
+  // 编译已经失败时不再跑引擎校验：它会拿同一个越界 cue 再报一次，掩盖根因。
+  const engineCheck = bag.ok
+    ? await validateWithEngine(root, composition)
+    : { checked: false, error: null };
   if (engineCheck.error) {
     bag.error('ENGINE_VALIDATE', 'composition',
       `引擎校验未通过：${engineCheck.error}（编译器认为合法，说明两边的协议已经漂移）`);

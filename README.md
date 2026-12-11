@@ -26,27 +26,23 @@ An LLM writes one `storyboard.json`. The platform compiles it into protocol v1.0
 
 ## What it can do
 
-Recipes cover explainers, stories, fast cuts, breaking news, data races, and real footage. A recipe either carries content in a whole-frame `scene.code` or is a fixed template driven by `scene.params`. `tt recipe list` is the authoritative, always-current shelf; the table below is the set bundled with this repo.
+The runtime has one default code recipe, `general`, plus three fixed-template params recipes. Use `general` whenever no fixed template matches: code scenes can draw freely with Canvas or Three and optionally use the public kit, while params scenes fill a fixed template through `scene.params`. `tt recipe list` is the authoritative, always-current shelf.
 
 **[Watch the showcase](https://ticktoon.github.io/ticktoon-skill/showcase/)** — complete videos and their storyboard sources.
 
 | Recipe | Picture | Content path | Best for |
 |---|---|---|---|
-| `whiteboard-explainer` | Whiteboard / blackboard, strokes growing in | `scene.code` | mechanisms, science, step-by-step explanation |
-| `blackboard-lesson` | Green board and chalk, written at lesson pace | `scene.code` | derivations, lectures, classroom rhythm |
-| `flash-cut` | Hard cuts, oversized type, one sentence per scene | `scene.code` | punchy opinions, conclusions, promo beats |
-| `flat-motion` | Saturated flat shapes, rounded characters and icons, elastic morphs | `scene.code` | product, brand, app-feature and light-explainer MG |
-| `crayon-guide` | Warm paper, crayon hatching, people and hand-drawn diagrams | `scene.code` | tutorials, cultural ideas, comparisons, kids' explainers |
-| `paper-chronicle` | Paper stage, antique maps, routes, seals, documents, fork decisions, paper figures, gates and banners | `scene.code` | history, biographies, myths and event explanation without character art |
+| `general` | Your own Canvas / Three composition; no prescribed palette, layout, or narrative style | `scene.code`, optional `scene.setup` | anything without a matching fixed template: explainers, custom graphics, mixed visual styles, typography, diagrams, particles, and 3D |
 | `news-broadcast` | Fixed vertical news card: blue radial background, world map, flowing lines | `scene.params` | breaking-news cards, title / body / source |
 | `bar-race` | Dark vertical race chart, slanted title, animated year and reflection | `scene.params` | 2–18 entities racing from start values to end values |
 | `footage` | Full-frame real footage with short overlay lines | `scene.params` | Pexels or local footage montage |
 
 Also included:
 
-- **Scene code with an injected kit** — `TT.text`, `TT.pen`, `TT.mark`, `TT.board`, `TT.geom`, `TT.chart`, `TT.newsBg`, `TT.chronicle`, `TT.anatomy`, and more. The compiler injects only the members each scene uses; transition boundaries separately receive `TT.transition` in a generated dual-frame scene.
-- **6 caption styles + `none`** — plain, perchar, karaoke, collage, vertical, tornpaper, with per-character timing and subject avoidance.
-- **Narration and sound** — selected internally: Volc TTS when its credentials are complete, otherwise zero-key Edge TTS; BGM/SFX with fades and voice ducking.
+- **Freeform Canvas / Three with optional setup** — initialize persistent objects once in `scene.setup`, draw every frame in `scene.code`, and declare `"needs": ["three"]` for 3D.
+- **Optional injected kit** — `TT.text`, `TT.pen`, `TT.mark`, `TT.board`, `TT.geom`, `TT.chart`, `TT.newsBg`, `TT.chronicle`, `TT.anatomy`, and more. The compiler injects only the members each scene uses; transition boundaries separately receive `TT.transition` in a generated dual-frame scene.
+- **Optional captions: 6 styles + `none`** — plain, perchar, karaoke, collage, vertical, tornpaper, with per-character timing and subject avoidance.
+- **Narration and sound** — TTS is selected internally: Volc when its credentials are complete, otherwise zero-key Edge TTS; optional BGM/SFX support fades, voice ducking, and per-film `uses.audio` overrides.
 - **Stock footage** — Pexels search, download, attribution, and caching. Missing keys or failed downloads stop explicitly; local videos need no Pexels key.
 - **Preview and review** — read-only preview, stills, and probe receipts; per-frame pen annotations in the preview page, with each batch handed to the agent for interpretation and revision. Rebuild and preview again for the next round.
 - **Quality gates** — `tt qa` performs only two light must-checks, `RENDER_PAGE_ERROR` and `QA_INK_EMPTY`, and produces a 12-cell contact sheet; `tt det` checks compile determinism. QA applies only to `code` recipes; fixed `params` templates skip frame sampling and go straight to preview.
@@ -87,9 +83,9 @@ After installation, invoke the skill from the skill list or name it directly in 
 
 > Help me make a breaking-news video.
 
-> Use ticktoon-skill to make a 60-second whiteboard explainer about compound interest for viewers with no finance background.
+> Use ticktoon-skill to make a 60-second explainer about compound interest for viewers with no finance background. Combine animated typography with a clear chart; choose a visual direction that fits the story.
 
-> Use paper-chronicle to make a 60–90-second episode titled “Why did Liu Bang release the convicts?”.
+> Use ticktoon-skill to make a 60–90-second historical episode titled “Why did Liu Bang release the convicts?” with maps, documents, and restrained character-like symbols.
 
 Once the film is generated, WorkBuddy provides a preview URL. You can play it, inspect individual frames, or continue requesting revisions in the conversation. The screenshot below shows creation, annotation-driven fixes, and review connected in one workflow.
 
@@ -104,7 +100,7 @@ The runtime has four layers, deliberately small:
 | Layer | Lives in | Responsibility | The agent reads it |
 |---|---|---|---|
 | Operating contract | `SKILL.md` | routing, authoring loop, red lines, delivery checks | every task |
-| Recipe spec | `recipes/<id>/` | `recipe.json`, `recipe.md`, `skeleton.storyboard.json`; code recipes add `ref-shots/`, params recipes add `template.js` | one selected recipe |
+| Recipe spec | `recipes/<id>/` | `recipe.json`, `skeleton.storyboard.json`, optional `recipe.md`; params recipes add `template.js` | selected params docs as needed; general needs no style guide |
 | Runtime reference | `references/` | API manual for `scene.code` and public kit | one page when needed |
 | Content | `<project>/storyboard.json` | this film's scenes, narration, captions, assets, code, params | **writes** |
 
@@ -114,22 +110,22 @@ Two units carry everything:
 
 | Unit | Where | It owns | It does not own |
 |---|---|---|---|
-| **recipe** | `recipes/` | the rules for one kind of film: `mode`, `rules`, `captions`, `audio`; a params recipe also owns `template` (`draw / params / resources / needs / defaultSfx / sfxTrack / inkless`) | content, narrative, drawing |
-| **kit** | `platform/kit/` | reusable drawing vocabulary: text, pen, mark, board, geometry/camera, transition, captions, news background, chronicle, anatomy | composition, subject matter |
+| **recipe** | `recipes/` | `mode` and optional `rules`, `captions`, `audio`, `pacing`; params recipes require `rules` and own `template` (`draw / params / resources / needs / defaultSfx / sfxTrack / inkless`) | content, narrative, drawing; general owns no universal visual style |
+| **kit** | `platform/kit/` | optional reusable drawing vocabulary: text, pen, mark, board, geometry/camera, transition, captions, news background, chronicle, anatomy | composition, subject matter |
 
-A recipe has exactly one of two modes, never mixed within the same recipe. In `mode: "code"`, scenes write `scene.code` against the public kit. In `mode: "params"`, scenes write `scene.params`, and the recipe's own `template.js` draws the frame. Fonts are not owned by recipes: the font library lives in `assets/fonts/manifest.json`. Code scenes declare selected keys in `scene.resources` (`{"type":"font","name":"<manifest key>"}`), with `src` filled at compile time; params templates hardcode font keys and declare them in `template.resources`. Colors come from kit defaults or hex written directly in `scene.code`; backgrounds are painted by scene code or templates. All values are static and traceable.
+A recipe has exactly one of two modes. In `mode: "code"`, scenes write `scene.code`, may add one-time `scene.setup`, and can use any relevant public kit or Three. `rules` are optional for code recipes; general omits them, so `RULES` is `{}` rather than a hidden set of whiteboard constraints. In `mode: "params"`, scenes write `scene.params`, and the recipe's own `template.js` draws the frame. Fonts are not owned by recipes: the font library lives in `assets/fonts/manifest.json`. Code scenes declare selected keys in `scene.resources` (`{"type":"font","name":"<manifest key>"}`), with `src` filled at compile time; params templates hardcode font keys and declare them in `template.resources`. Colors come from kit defaults or hex written directly in `scene.code`; backgrounds are painted by scene code or templates. All values are static and traceable.
 
 ## Authoring workflow
 
-The authoring model is deliberately narrow: one storyboard, one compile chain, and one synchronous render path. The storyboard is the only authored file; recipes provide production rules, params recipes carry fixed templates, and the kit provides drawing vocabulary.
+The authoring model is deliberately narrow: one storyboard, one compile chain, and one synchronous render path. The storyboard is the only authored file; recipes provide technical contracts and optional defaults, params recipes carry fixed templates, and the kit provides optional drawing vocabulary.
 
 ```text
 user request
    ↓
-SKILL.md ── selects a recipe, reads its recipe.md / skeleton
+SKILL.md ── selects a recipe and reads the required storyboard / params docs
    ↓
 storyboard.json                  ← the only file the agent writes
-   ├─ scene.code                 code recipe: whole-frame canvas content
+   ├─ scene.code + optional setup           general: custom Canvas / Three content
    └─ scene.params               params recipe: fields for the recipe template
    ↓
 schema → resolve → plan → emit → check → assemble
@@ -156,10 +152,10 @@ Scenes declare external assets through `scene.resources`, with four `type` value
 Key boundaries:
 
 - **Manifest serves built-in assets only** (font / bgm / sfx). They are referenced by stable semantic keys so swapping a file never changes the storyboard. `image` / `video` / `data` are per-film temporary assets: write the src path directly (e.g. `skill:assets/data/foo.json`); they do not go into a manifest.
-- **The engine does not parse `data`**: it reads the file verbatim as a string and caches it by src. Format meaning belongs to `scene.code` / kit (e.g. `JSON.parse(api.data(name))` — parse once in setup and cache it rather than every frame). Large assets (interpolation data, chart data, config, captions, LUTs) should therefore live in data files, not in `scene.code`, which has a 50,000-character cap.
+- **The engine does not parse `data`**: it reads the file verbatim as a string and caches it by src. Format meaning belongs to `scene.setup` / `scene.code` / kit (e.g. `JSON.parse(api.data(name))` — parse once in `scene.setup` and capture it rather than parsing every frame). Large assets (interpolation data, chart data, config, captions, LUTs) should therefore live in data files, not in `scene.code` or `scene.setup`, each of which has a 50,000-character cap.
 - Only reference resources declared in the current scene via `api.img` / `api.video` / `api.data`; undeclared references raise `CODE_RESOURCE_MISSING` at compile time.
 
-Compilation is deterministic: the same storyboard and inputs produce the same `composition.json`, which `tt det` verifies. Progressive disclosure is part of the design too: `SKILL.md` only routes; after selecting a recipe, the agent reads its `recipe.md` and `skeleton.storyboard.json`, followed by one or two `ref-shots/` for code recipes. Consult `references/` one page at a time, as needed.
+Compilation is deterministic: the same storyboard and inputs produce the same `composition.json`, which `tt det` verifies. Progressive disclosure is part of the design too: `SKILL.md` only routes; the agent reads the storyboard contract and, for params recipes, the relevant template documentation. Consult `references/` one page at a time, as needed.
 
 ## Dual-frame transitions: real boundary compositing
 
@@ -196,7 +192,7 @@ Sampling is scene-aware: every scene gets at least one frame; a single frame sit
 
 The machine gate is deliberately light: `RENDER_PAGE_ERROR` and `QA_INK_EMPTY` (a scene unit executed but left no visible ink). Safe areas, collisions, text overlap, caption bands, contrast, and hold time are not scored—the contact sheet and a human / agent judge those. Reports contain only issues that actually fired; demoted checks are not kept around.
 
-**Comparison of two QA approaches** (local measurement, 27-frame flash-cut; Ticktoon data includes build):
+**Comparison of two QA approaches** (local measurement, 27-frame code-scene run; Ticktoon data includes build):
 
 | Item | Playwright screenshot approach | Ticktoon Canvas approach |
 |---|---|---|
@@ -231,7 +227,7 @@ The review–annotate–revise loop is closed: the agent no longer has to guess 
 When working without an agent, or troubleshooting compilation, preview, QA, or export independently, run the commands below manually. Day-to-day creation in WorkBuddy does not require running them one by one.
 
 ```bash
-node platform/cli.mjs new my-video --recipe whiteboard-explainer   # scaffold a project
+node platform/cli.mjs new my-video --recipe general              # scaffold a project
 node platform/cli.mjs build --dir my-video                          # compile with real audio tracks
 node platform/cli.mjs stills 0.6 3.1 9.4 --dir my-video             # stills + layout receipts
 node platform/cli.mjs preview --dir my-video --port 5123            # read-only preview
@@ -247,13 +243,13 @@ Useful commands:
 
 | Command | Purpose |
 |---|---|
-| `tt recipe list / show <id> / audit` | list recipes, inspect one contract (mode / template), audit all skeletons and ref-shot sets |
+| `tt recipe list / show <id> / audit` | list recipes, inspect one contract (mode / template), and audit skeletons |
 | `tt annotations [--wait] [--all] [--ack [id]]` | read annotation batches; `--wait` waits for the next batch, `--ack` marks it handled |
-| `tt lab [--recipe <id>] [--port N]` | launch the ref-shot and Kit labs with real builds and engine previews; edit and rerun without writing back |
-| `tt ci [--deep]` | full regression: audit + double-build determinism; `--deep` runs QA for every code recipe (params recipes skip it) |
-| `tt ci --baseline [--write]` | compare skeleton / ref-shot-set compile fingerprints; refresh the baseline after review |
+| `tt lab [--port N]` | launch the Kit lab with real builds and engine previews |
+| `tt ci [--deep]` | full regression: audit + double-build determinism; `--deep` runs QA for code scenes (params recipes skip it) |
+| `tt ci --baseline [--write]` | compare skeleton compile fingerprints; refresh the baseline after review |
 
-### Ref-shot and Kit labs
+### Kit lab
 
 ```bash
 # Node
@@ -265,7 +261,6 @@ npm run tt -- lab --port 5199
 
 Then open:
 
-- `http://127.0.0.1:5199/`: the recipe's `ref-shots/` lab.
 - `http://127.0.0.1:5199/kit`: Kit Lab for shared drawing primitives and transitions.
 
 Without `--port`, the default is 5125.
@@ -277,28 +272,28 @@ ticktoon-skill/
 ├── skills/
 │   └── ticktoon/                # the installable skill (target of `npx skills add`)
 │       ├── SKILL.md             # agent entry: routing, loop, red lines
-│       ├── recipes/             # bundled recipes: rules, docs, skeletons, ref-shots
-│       │   ├── whiteboard-explainer/
-│       │   │   ├── recipe.json  # mode / rules / captions / audio
-│       │   │   ├── recipe.md    # how to write the content + how to draw the frame
-│       │   │   ├── skeleton.storyboard.json
-│       │   │   └── ref-shots/*.js
+│       ├── recipes/             # general + three params recipes
+│       │   ├── general/
+│       │   │   ├── recipe.json  # mode: code; no aesthetic rules or caption/audio defaults
+│       │   │   ├── recipe.md    # short technical boundary
+│       │   │   └── skeleton.storyboard.json
 │       │   ├── news-broadcast/
-│       │   │   ├── recipe.json  # mode: params + template contract
+│       │   │   ├── recipe.json  # mode: params + rules + template contract
 │       │   │   ├── template.js  # fixed full-frame template: draw(g, p)
 │       │   │   ├── recipe.md
 │       │   │   └── skeleton.storyboard.json
-│       │   └── ...
+│       │   └── ...              # bar-race / footage
 │       ├── references/          # runtime API manual: storyboard, scene code, kit
 │       ├── platform/
 │       │   ├── compile/         # schema → resolve → plan → emit → check → assemble
 │       │   ├── inspect/         # stills, probe, qa, det
-│       │   ├── project/         # new, build, audit, ref-shots
+│       │   ├── project/         # new, build, audit, regression
 │       │   ├── kit/             # public kit namespaces + caption styles
 │       │   └── preview/         # read-only preview + pen annotation
 │       ├── scripts/             # render, doctor, auth, snapshot
 │       └── assets/              # asset manifests, catalog, checksums (binaries restored from ticktoon-assets)
 ├── assets/                      # source of the npm package `ticktoon-assets`: fonts, BGM, SFX, demo images
+├── archive/                     # retired code recipes and ref-shots; not registered or packaged
 ├── docs/                        # human/developer docs (not runtime input)
 └── showcase/                    # GitHub Pages demo; not bundled into the skill
 ```

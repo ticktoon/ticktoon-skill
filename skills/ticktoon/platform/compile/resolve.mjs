@@ -77,7 +77,7 @@ export async function resolveStoryboard({ storyboard, recipe, catalog, tts }) {
     templateSfx?.sfxTrack?.loop?.sfx,
   ]);
   for (const scene of storyboard.scenes) {
-    for (const cue of scene.sfx || []) names.add(cue.sfx);
+    for (const cue of scene.sfx || []) names.add(cue.sfx || cue.name);
   }
   for (const name of names) {
     if (!name) continue;

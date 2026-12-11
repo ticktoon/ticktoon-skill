@@ -1,0 +1,52 @@
+{
+  "id": "repo-explainer",
+  "abi": "1",
+  "name": "开源项目讲解",
+  "listed": false,
+  "keywords": ["GitHub", "开源项目", "README", "项目介绍", "Repo2Video", "技术演示"],
+  "mode": "code",
+  "when": [
+    "需要把公开代码仓库的定位、核心功能、示例和 GitHub 地址整理成 45–60 秒项目讲解视频。",
+    "需要代码窗口、架构流程、真实产品截图和动态排版，而不是人物、白板或历史地图。"
+  ],
+  "notWhen": [
+    "需要完整逐行代码教学或长时间技术推导；改用 whiteboard-explainer 或单独教程。",
+    "需要 PPT 逐页保留和企业培训；另做 deck-explainer，不把仓库讲解硬套成课件。",
+    "需要写实人物、复杂 3D 器官或历史场景；分别使用对应 recipe。"
+  ],
+  "rules": {
+    "safeMargin": 0.055,
+    "scale": {
+      "title": 1.4,
+      "label": 0.8,
+      "note": 0.55
+    },
+    "stroke": [2, 8],
+    "forbid": [
+      "逐段复述 README；只保留定位、两到三个核心卖点、一个真实示例和 GitHub 收尾",
+      "把代码截图缩到不可读；代码只保留关键短行，必要时局部放大而不是展示整文件",
+      "使用无意义的赛博霓虹、密集粒子或高频闪烁；光效和流动必须服务于代码到画面的因果关系",
+      "所有元素同时淡入；每个镜头只能有一个主要动作，辅助信息随后进入",
+      "伪造仓库数据、性能数字或 Star 数；没有核实的信息不写",
+      "在同一场景写 scene.params；本 recipe 只收 scene.code"
+    ]
+  },
+  "captions": {
+    "style": "none"
+  },
+  "audio": {
+    "mood": "cut",
+    "volume": 0.08,
+    "fadeIn": 0.4,
+    "fadeOut": 1.2,
+    "duck": {
+      "level": 0.05,
+      "edge": 0.12
+    }
+  },
+  "pacing": {
+    "leadIn": 0.4,
+    "hold": 0.8,
+    "minNarrationDuration": 5
+  }
+}

@@ -10,8 +10,8 @@
     "需要真实场景、人物、街道、自然，而不是插画或图表。"
   ],
   "notWhen": [
-    "没有素材、也不准备检索；改用 scene.code 型 recipe。",
-    "需要解释机制、步骤或数据；改用 whiteboard-explainer / crayon-guide。"
+    "没有素材、也不准备检索；默认改用 general。",
+    "需要解释机制、步骤或数据；改用 general 自定义代码场景。"
   ],
   "template": {
     "draw": "template.js",

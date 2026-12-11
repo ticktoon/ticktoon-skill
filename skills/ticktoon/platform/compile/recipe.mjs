@@ -2,7 +2,7 @@
  * recipe —— 一类成片的视觉规范与模板契约。
  *
  * 两种模式：
- *   code   recipe 只给 recipe.md / ref-shots / rules / captions / audio / pacing，
+ *   code   recipe 只给可选技术说明 / rules / captions / audio / pacing，
  *          storyboard 写 scene.code；字体由 scene.resources 的 font 条目声明。
  *   params recipe 自带 template（draw / params / resources / needs / defaultSfx /
  *          sfxTrack / inkless），storyboard 写 scene.params；字体写死在
@@ -68,7 +68,7 @@ export function validateRecipe(recipe, manifest, recipeDir) {
   validateWhenList(recipe.when, 'when', fail);
   validateWhenList(recipe.notWhen, 'notWhen', fail);
 
-  validateRules(recipe.rules, fail);
+  validateRules(recipe.rules, fail, recipe.mode === 'params');
   validateCaptions(recipe.captions, manifest, fail);
   validateAudio(recipe.audio, fail);
   validatePacing(recipe.pacing, fail);
@@ -100,9 +100,10 @@ function validateWhenList(value, field, fail) {
   }
 }
 
-function validateRules(rules, fail) {
+function validateRules(rules, fail, required = true) {
+  if (rules === undefined && !required) return;
   if (!isPlainObject(rules)) {
-    fail('RECIPE_RULES_MISSING', 'rules', 'recipe 必须有 rules 对象');
+    fail('RECIPE_RULES_MISSING', 'rules', required ? 'params recipe 必须有 rules 对象' : 'rules 必须是对象');
     return;
   }
   // 除下列公共规则外，recipe 可以自由扩展局部规则；编译器原样注入 RULES，
@@ -114,7 +115,8 @@ function validateRules(rules, fail) {
     }
   }
 
-  if (!isFiniteNumber(rules.safeMargin) || rules.safeMargin < 0 || rules.safeMargin > 0.5) {
+  if ((required && !isFiniteNumber(rules.safeMargin))
+    || (rules.safeMargin !== undefined && (!isFiniteNumber(rules.safeMargin) || rules.safeMargin < 0 || rules.safeMargin > 0.5))) {
     fail('RECIPE_SAFE_MARGIN_INVALID', 'rules.safeMargin',
       `safeMargin 必须是 0–0.5 的数值，收到 ${JSON.stringify(rules.safeMargin)}`);
   }
@@ -143,8 +145,9 @@ function validateRules(rules, fail) {
     }
   }
 
-  if (!Array.isArray(rules.forbid) || !rules.forbid.length
-    || !rules.forbid.every((item) => typeof item === 'string' && item.trim())) {
+  const invalidForbid = rules.forbid !== undefined && (!Array.isArray(rules.forbid) || !rules.forbid.length
+    || !rules.forbid.every((item) => typeof item === 'string' && item.trim()));
+  if ((required && rules.forbid === undefined) || invalidForbid) {
     fail('RECIPE_FORBID_EMPTY', 'rules.forbid', 'forbid 必须是非空字符串数组（至少 1 条）');
   }
 
@@ -238,7 +241,7 @@ function validatePacing(pacing, fail) {
   }
 }
 
-function validateAudio(audio, fail) {
+export function validateAudio(audio, fail) {
   if (audio === undefined) return;
   if (!isPlainObject(audio)) {
     fail('RECIPE_AUDIO_INVALID', 'audio', 'audio 必须是 { mood, volume, fadeIn, fadeOut, duck } 对象');

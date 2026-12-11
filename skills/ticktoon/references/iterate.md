@@ -1,9 +1,45 @@
-# 反馈、预览与配音
+# 预览、圈注、反馈改稿与导出
 
-1. 用户反馈后**改 storyboard 重新编译**，不要手改 `out/` 下任何产物。
-2. `code` 配方的全片视觉检查与改稿复查只跑 `tt qa` 并读取 `review/qa-sheet.png`；`params` 配方使用固定模板，build 后直接 `tt preview`，不跑 `qa`。`must=0` 且联系表无明显问题后**直接打开 Preview Studio**，结束自动检查；不要为确认构图、稳定帧、透明度或“再看看高潮/收尾”追加 `stills`。只有用户指定时刻，或已经确认一个具体缺陷、需要该时刻布局凭据（receipts）定位重叠/出界时，才跑 `tt stills <t…>`；它会同时输出该时刻完整 PNG 静帧和布局凭据。**禁止 FFmpeg 抽帧，禁止先导出 MP4 再验证画面。**
-3. `tt preview` 首次作为长期后台任务承载服务，复用时输出 ready 即返回；可用 `--json` 获取 url / pid / composition。预览是默认交付点，导出通过对话发起。需要改稿时逐帧画笔画选、写描述并发送圈注，批次写入 `<工程>/annotations/<batch>/request.json` + 每条三张 PNG，页面显示 2 秒半透明提示。打开或复用预览时启动全局唯一的 `tt annotations --wait`；等待只读全局收件箱，不绑定工程，也不随预览切换工程而重启。圈注落盘后命令完成并带回批次及所属工程，同一 Agent 继续修改；需要继续圈注时建立下一次等待，导出时结束等待任务。后续处理圈注时，用 `tt annotations --dir <工程> [--json]` 读最新未处理批次，`--all` 看历史；先确认数量与逐条摘要，再用 Read 打开 `images.annotatedFrame`，结合 `desc` / `t` / `clip` 定位要改的场。改 storyboard 重新 `build → preview`（`code` 配方在 preview 前补 `qa`），处理完跑 `tt annotations --dir <工程> --ack <batch>`。不要手改 `annotations/`，不要依赖页面 `window` 事件。
-4. 首次 build / preview 自动准备真实配音，上层不传 provider。内部在火山凭证齐备时使用 volc-tts，否则使用 edge-tts；相同 provider、音色和文案读取 `out/tts/` 缓存。预览页在用户点击播放后同时播放画面、旁白和 BGM。
-5. 用户明确要求导出时直接对当前 `out/composition.json` 运行 `tt export --dir <工程>`，不要求再次确认，**不得重跑 build / TTS / det，也不做任务 ID 或音频匹配校验**。只有 storyboard 更新时才生成新 composition；预览与导出始终使用同一份数据。导出默认 1×，`--render-scale 2` 仅用于用户明确要求的超采样画质档。
+## 改稿闭环
 
-完整的 QA 与联系表读法见 `references/qa.md`。
+1. 用户反馈后只改 storyboard，不手改 `out/`。
+2. 重新 `build`；code 配方按 [qa.md](qa.md) 复查，params 配方直接 preview。
+3. `preview` 会复用全局服务、切换工程并刷新 composition；需要时可传 `--json` 获取 url / pid / composition。
+4. 预览页右上角可下载当前 composition 的原始 UTF-8 JSON，用于分析或交付。
+
+## 圈注
+
+需要页面圈注时，打开或复用预览后启动全局唯一等待任务：
+
+```bash
+node "$SKILL_DIR/platform/cli.mjs" annotations --wait
+```
+
+等待只读全局收件箱，不绑定具体工程，也不随预览切换重启。圈注落盘后，命令返回批次及所属工程；继续修改时再建立下一次等待，导出时结束等待任务，预览服务不受影响。
+
+处理批次时：
+
+1. 用 `tt annotations --dir <工程> [--json]` 读最新未处理批次，`--all` 查看历史。
+2. 确认数量与摘要，用 Read 打开 `images.annotatedFrame`，结合 `desc`、`t`、`clip` 定位场景。
+3. 改 storyboard，重新 build → preview。
+4. 处理完用 `tt annotations --dir <工程> --ack <batch>` 确认。
+
+不要手改 `annotations/`，也不要依赖页面 `window` 事件。
+
+## 配音与缓存
+
+首次 build / preview 会准备真实配音，上层不传 provider。内部按环境选择火山或 Edge TTS；相同 provider、音色和文案复用 `out/tts/` 缓存。预览页在用户点击播放后同步播放画面、旁白和 BGM。
+
+不要通过外挂音轨、静音配平或手工混音绕过原生 narration、cue 与 duck 链路。
+
+## 导出
+
+只有用户明确要求导出 MP4 时才执行：
+
+```bash
+node "$SKILL_DIR/platform/cli.mjs" export --dir <工程>
+```
+
+导出直接使用当前 `out/composition.json`，不重新 build / TTS / det。只有 storyboard 更新时才生成新 composition。默认使用 1× 渲染；用户明确要求更高超采样画质时才加 `--render-scale 2`。
+
+本机普通 Chrome 可用时，不要把 `TICKTOON_CHROME_PATH` / `CHROME_PATH` 指向 Playwright 的 `chrome-headless-shell`。省略这些变量可使用普通 Chrome 和本机 GPU；只有普通 Chrome 不可用或用户明确指定时才使用 headless shell。

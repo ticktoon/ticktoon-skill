@@ -1,14 +1,18 @@
-# 运行时参考
+# 运行时参考索引
 
-这里只放 Agent 创作时直接查阅的 API、流程与 kit 契约。架构、历史、基准与运维资料属人类开发文档，不进运行时。
+这里只放 Agent 创作时直接查阅的能力与流程。架构、编译器、recipe 扩展、kit 注册与演示回归属于开发文档，位于仓库 `docs/`，不进入常规读取路径。
 
-一篇一个能力，文件名即能力名。公共 kit 的命名空间与成员以 `platform/kit/index.json` 为准；新增 kit 必须同时新增 `references/<kit>.md` 并登记到下方索引，否则 Agent 无法查到它。
+| 什么时候读 | 文档 |
+|---|---|
+| 写或修改 storyboard | [storyboard.md](storyboard.md) |
+| 写 Canvas / Three、资源、随机与确定性逻辑 | [authoring-code.md](authoring-code.md) |
+| 使用相机、安全框、preimage | [geom.md](geom.md) |
+| 使用字幕或配置 `uses.captions` | [captions.md](captions.md) |
+| 设计场间转场 | [transition.md](transition.md) |
+| 使用笔迹、标注、舞台、图表、进度或新闻背景 | [pen.md](pen.md)、[mark.md](mark.md)、[board.md](board.md)、[chart.md](chart.md)、[progress.md](progress.md)、[newsbg.md](newsbg.md) |
+| 检索实拍或在线图片 / 图标 | [pexels.md](pexels.md)、[web-assets.md](web-assets.md) |
+| 执行 QA、读取联系表或定点查看布局凭据 | [qa.md](qa.md) |
+| 构建失败或画面问题排查 | [troubleshooting.md](troubleshooting.md) |
+| 预览、圈注、反馈改稿、TTS 与导出 | [iterate.md](iterate.md) |
 
-- `storyboard.md`：storyboard 唯一手写文件的契约
-- `ticktoon-authoring.md`：引擎级 scene API 与扩展契约
-- `authoring-code.md`：`scene.code` 写作、注入与验收
-- 具体 recipe 目录里的 `recipe.md` / `ref-shots/`：该 recipe 的创作纲要、物理规范与可运行范例，选中该 recipe 后才读
-- `qa.md`：交付前检查、12 格联系表读法
-- `iterate.md`：反馈、预览圈注与 TTS 语义
-- `pexels.md`：实拍素材检索、缓存与失败处理
-- `captions.md` / `mark.md` / `pen.md` / `board.md` / `newsbg.md` / `transition.md` / `progress.md` / `chart.md` / `anatomy.md`：公共 kit 参数与用法
+params recipe 的参数和固定视觉说明只读对应 `recipes/<id>/recipe.md` 与 skeleton；general 的 `recipe.md` 只有简短技术边界。不要预读其他 recipe。

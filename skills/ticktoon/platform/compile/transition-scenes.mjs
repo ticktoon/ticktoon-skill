@@ -45,10 +45,28 @@ function wrapNormalScene(source, { duration, timeOffset, logicalStart }) {
     '  }));',
     '};',
   ];
-  // 外层只承担视觉窗口；原始 cues 已由包装器交给完整场景。
+  // 外层也要保留 cue：caption kit 在 emit 阶段按场景 cues 画字幕，
+  // 清空会让被裁剪的正常场整场没有字幕。cue 时间按借走的头部时长前移。
   node.code = lines.join('\n');
-  node.cues = [];
+  node.cues = shiftCues(source.cues || [], timeOffset);
   return node;
+}
+
+/** 场景头部被转场借走 offset 秒：cue 与逐字时间同步前移，裁掉已过期部分。 */
+function shiftCues(cues, offset) {
+  if (!(offset > 0)) return cues;
+  return cues
+    .map((cue) => ({
+      ...cue,
+      start: round3(Math.max(0, cue.start - offset)),
+      end: round3(Math.max(0, cue.end - offset)),
+      chars: (cue.chars || []).map((ch) => ({
+        ...ch,
+        start: round3(Math.max(0, ch.start - offset)),
+        end: round3(Math.max(0, ch.end - offset)),
+      })),
+    }))
+    .filter((cue) => cue.end > cue.start + 1e-6);
 }
 
 function makeTransitionScene({ a, b, plannedA, plannedB, type, format, kitCode, bag }) {

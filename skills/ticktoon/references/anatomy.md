@@ -19,9 +19,11 @@
 | `TT.anatomy.bounds(part)` | `{ min, max, center, size }` | 部位包围盒（世界单位） |
 | `TT.anatomy.center(part)` | `[x, y, z]` | 部位中心，直接当相机注视点 |
 
-`T` 是 `api.THREE`。几何只能在本场 setup 阶段创建；`geometry()` 自带缓存，同一个部位多次调用拿到同一个对象，不要在每帧里重新解码。
+示例里的 `T` 是 `api.THREE` 的局部简写；注入的 `T` 是 `api.t`，别混。几何只能在本场 setup 阶段创建；`geometry()` 自带缓存，同一个部位多次调用拿到同一个对象，不要在每帧里重新解码。
 
 ## 用法
+
+把以下初始化放进 `scene.setup`：
 
 ```js
 const layer = api.three({ rect: { x: 0, y: 0, width: W * 0.5, height: H } });
@@ -39,6 +41,8 @@ const heart = TT.anatomy.center('heart');
 layer.camera.position.set(heart[0] + 0.9, heart[1] + 0.2, heart[2] + 2.2);
 layer.camera.lookAt(heart[0], heart[1], heart[2]);
 ```
+
+然后在逐帧 `scene.code` 中更新对象并调用 `layer.draw(ctx)`；`layer`、`root`、`heart` 等 setup 变量会被 draw 闭包捕获。不要在 `scene.code` 中再次调用 `api.three()`。
 
 - 外壳（`body`）必须用 `transparent` + `depthWrite: false`，器官才不会被皮肤挡住。
 - 器官材质由场景决定：颜色、粗糙度都属于视觉规范，kit 不预设。`brain` 单独一份材质，镜头推进时可以只淡掉它。

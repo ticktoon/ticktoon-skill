@@ -1,8 +1,10 @@
 # 依赖
 node_modules/
 
-# 渲染产物
+# 渲染、编译与试听产物
 output/
+out/
+sound-demo.wav
 
 # 日志与临时文件
 *.log

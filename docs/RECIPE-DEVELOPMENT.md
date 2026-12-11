@@ -1,10 +1,10 @@
-# recipes · recipe 目录说明
+# recipe 开发与维护
 
-这份文档面向**维护和阅读 recipe 的人**，不进入 Agent 的读取路径。
+这份文档面向**维护 recipe 的人**，不进入 Agent 的创作读取路径。
 
-Agent 在选中前只读 `tt recipe list` 的选择元数据；选中某条 recipe 后才读它的 `recipe.md` 与骨架。`recipe.md` 不是筛选器。
+Agent 在选中前只读 `tt recipe list` 的选择元数据；选中 params recipe 后用 `tt recipe show <id>` 查看参数，并按需读它的 `recipe.md` 与骨架。完整 `rules / template / abi` 只通过 `tt recipe show <id> --dev` 或本文查看。`recipe.md` 不是筛选器。
 
-下文 `tt` 指 `node platform/cli.mjs`。
+下文 `tt` 指 `node skills/ticktoon/platform/cli.mjs`。
 
 ---
 
@@ -17,13 +17,13 @@ recipe 是**一类成片**的创作单位：它声明这类片子怎么选、怎
 | 职责 | 文件 | 谁读 |
 |---|---|---|
 | 选择：这条 recipe 适合什么、不适合什么 | `recipe.json` 的 `keywords / when / notWhen` | Agent 通过 `tt recipe list` 读 |
-| 成片规范：模式、视觉规则、字幕、声音 | `recipe.json` 的 `mode / rules / captions / audio / template` | 编译器；Agent 用 `tt recipe show` 核对 |
-| 创作纲要：内容怎么写 + 画面怎么画 | `recipe.md` | 选中后的 Agent / 人 |
-| 起点与示例：骨架、镜头参考、模板 | `skeleton.storyboard.json`、`ref-shots/`、`template.js` | `tt new`、`tt recipe audit`、`tt lab` |
+| 成片规范：模式、视觉规则、字幕、声音 | `recipe.json` 的 `mode / rules / captions / audio / template` | 编译器；维护者用 `tt recipe show --dev` 核对 |
+| 可选说明：params 固定视觉与参数契约，或 code 技术边界 | `recipe.md` | 需要细节的 Agent / 人；加载时若存在也会读入 |
+| 起点与模板：骨架、`template.js` | `skeleton.storyboard.json`、`template.js` | `tt new`、`tt recipe audit` |
 
 recipe 有两种模式，同一条 recipe 内不混用：
 
-- **`code`**：每场在 `scene.code` 里实时写画面，调用公共 kit。适合叙事自由、每场构图不同的片子。
+- **`code`**：当前只有 `general`。每场在 `scene.code` 里实时写画面，可选 `scene.setup` 做一次初始化；Three 由 emit 根据代码自动推断，storyboard 没有 `scene.needs` 字段。公共 kit 按需调用，不绑定审美规则。
 - **`params`**：每场只写 `scene.params`，画面由 recipe 自带的 `template.js` 固定。适合换稿不换视觉的版式片。
 
 ---
@@ -36,18 +36,21 @@ recipe 有两种模式，同一条 recipe 内不混用：
     → 用 keywords / when 找最贴的
     → 用 notWhen 排除明显不合适的
   tt recipe show <id>
-    → 核对 mode / rules / captions / audio / template
+    → 核对 mode / params / captions / audio / pacing
+  tt recipe show <id> --dev
+    → 维护者额外核对 abi / rules / template
 
-创作阶段（选定后才加载文档）
-  recipes/<id>/recipe.md
-    → 内容怎么写、画面怎么画
+创作阶段（按需加载文档）
+  references/storyboard.md + authoring-code.md
+    → 字段、setup / code、资源与 kit 协议
+  recipes/<id>/recipe.md（params 按需细读）
+    → 固定模板与参数说明；general 仅技术边界
   recipes/<id>/skeleton.storyboard.json
     → 建工程、看骨架形状
-  recipes/<id>/ref-shots/（仅 code）
-    → 示例镜头，供LLM写画面参考
+    → 具体技术示例，不是必读材料
 ```
 
-没有「先粗筛一遍、再读文档复筛」这一层。`recipe.md` 一旦被读取，recipe 已经选定，所以选择信息只放 `recipe.json`：
+没有「先粗筛一遍、再读文档复筛」这一层。选择信息只放 `recipe.json`：
 
 - `when`、`notWhen` 都是**字符串数组**，每条写一个独立判断条件；不要再退回成一整句长摘要。
 - `notWhen` 尽量给出替代 recipe（如「需要图表 → 改用 xxx」），让选择阶段能直接转向。
@@ -61,12 +64,9 @@ recipe 有两种模式，同一条 recipe 内不混用：
 
 ```text
 recipes/<id>/
-├── recipe.json                # 选择元数据 + 成片规范
-├── recipe.md                  # 选中后唯一创作文档：内容 + 画面规范
-├── skeleton.storyboard.json   # tt new 的起点（最小空壳）
-└── ref-shots/
-    ├── <描述性名称>.js        # 独立单场示例，文件头声明元数据
-    └── ...
+├── recipe.json                # 选择元数据 + 可选技术默认值
+├── recipe.md                  # 可选：技术边界或补充说明
+└── skeleton.storyboard.json   # tt new 的起点（最小可编译样例）
 ```
 
 ### params 型
@@ -74,12 +74,12 @@ recipes/<id>/
 ```text
 recipes/<id>/
 ├── recipe.json                # 选择元数据 + 成片规范 + template 契约
-├── recipe.md                  # 选中后唯一创作文档：内容 + 固定视觉说明
+├── recipe.md                  # 固定视觉、参数契约与骨架样例说明
 ├── skeleton.storyboard.json   # tt new 的起点（完整固定样例）
 └── template.js                # 固定满幅模板：function draw(g, p)
 ```
 
-`tt new` 只复制 `skeleton.storyboard.json`，不复制 `ref-shots/` 或 `template.js`；后两者留在 Skill 包里被编译器和 lab 读取。
+`tt new` 只复制 `skeleton.storyboard.json`；params 的 `template.js` 留在 Skill 包内供编译器读取。
 
 ---
 
@@ -117,16 +117,16 @@ recipes/<id>/
 
 ### 4.3 rules
 
-成片级视觉契约。`code` 场的 `RULES` 会原样注入 `scene.code`；`params` 场的模板通过参数契约拿内容，不读 `RULES`。
+成片级可选规则。**params recipe 必须有 `rules` 对象，且必须包含 `safeMargin` 与非空 `forbid`；code recipe 可以完全省略 `rules`。** general 即省略 rules，emit 给 code 场的 `RULES` 为 `{}`。`code` 场的 `RULES` 会原样注入 `scene.code`；`params` 场的模板通过参数契约拿内容，不读 `RULES`。
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
-| `safeMargin` | number 0–0.5 | 安全边距；编译器与检查器共用 |
-| `scale` | `{ 档位: 倍率 }` | 字号阶梯，倍率 0.4–2.0 |
-| `stroke` | `[min, max]` | 线宽区间，必须 `min < max` |
-| `pen` | 维度对象 | 笔型；如 `{ "mode": "fixed", "value": "chalk" }` |
-| `board` | 维度对象 | 舞台；如 `{ "mode": "fixed", "value": "blackboard" }` |
-| `forbid` | string[] | 禁止项，至少 1 条 |
+| `safeMargin` | number 0–0.5 | 安全边距；params 必填，code 可选 |
+| `scale` | `{ 档位: 倍率 }` | 可选字号阶梯，倍率 0.4–2.0 |
+| `stroke` | `[min, max]` | 可选线宽区间，必须 `min < max` |
+| `pen` | 维度对象 | 可选笔型；如 `{ "mode": "fixed", "value": "chalk" }` |
+| `board` | 维度对象 | 可选舞台；如 `{ "mode": "fixed", "value": "blackboard" }` |
+| `forbid` | string[] | params 至少 1 条；code 若提供也必须至少 1 条 |
 
 维度对象的四种 `mode`：
 
@@ -151,11 +151,11 @@ recipes/<id>/
 | `at` | `bottom` / `top` / `center` / `auto` |
 | 其他 | `band / size / color / background / accent / highlight / palette / avoid / maxWidth / maxHeight / align / seed / rotation / tracking / padding / shadow / stroke` |
 
-字幕字体在 emit 阶段自动加入本场 `resources`。storyboard 顶层 `uses.captions` 可以在单条片子里覆盖样式或位置，不改 recipe 默认契约。
+字幕字体在 emit 阶段自动加入本场 `resources`。storyboard 顶层 `uses.captions` 可以为单条片子选择或覆盖字幕配置，不改 recipe 默认契约；配置来源优先级是 CLI `--captions` → `uses.captions` → recipe `captions`，高优先级配置整体替代低优先级配置。general 没有 recipe captions 默认值，因此不主动启用字幕。
 
 ### 4.5 audio
 
-只按情绪选 BGM，不点名文件。
+`audio` 是可选的声音默认值。静态 BGM 常用字段如下；生成式配乐还可使用校验器支持的 `generator / scorePreset / soundPreset / style / bpm / offset / seed / voiceRms / duckDb / gapDb / level` 等字段。
 
 | 字段 | 说明 |
 |---|---|
@@ -163,6 +163,8 @@ recipes/<id>/
 | `volume` | 0–1 |
 | `fadeIn` / `fadeOut` | 秒数 |
 | `duck` | `{ level, edge }`，旁白时的压低参数 |
+
+storyboard 顶层 `uses.audio` 使用同一套字段，并对 `recipe.audio` 做**顶层浅合并**：只覆盖写出的顶层键，未写的键继承；`duck` 等嵌套对象不递归合并。general 没有默认 audio，因此不主动添加 BGM。
 
 `mood` 找不到对应 BGM 会产生 `BGM_MISSING` 警告，片子仍然能编译，但会没有背景音。
 
@@ -222,7 +224,7 @@ recipes/<id>/
 
 ## 5. recipe.md
 
-选中 recipe 后才读的唯一创作文档。它像一段给模型的创作 prompt，而不是结构手册。
+`recipe.md` 是可选的人类 / Agent 说明文档，不参与编译决策，也不是 code recipe 的必备审美契约。params recipe 通常用它说明固定视觉、参数和骨架；general 的文档只说明技术边界。需要为自定义 code recipe 写补充经验时，可以沿用下面的结构，但不要把某个风格的数值重新包装成所有 code 场景的强制规则。
 
 推荐结构：
 
@@ -244,7 +246,7 @@ recipes/<id>/
 - 一张表收拢数值与字体键
 
 ## 示例
-- 骨架样例或 ref-shots 指向
+- 骨架样例
 ```
 
 `params` 型的 `recipe.md` 没有「画面怎么写」的物理规律，改为固定视觉、参数契约说明与骨架样例。
@@ -254,7 +256,7 @@ recipes/<id>/
 - **不写选择信息**：何时用 / 何时不用只放 `recipe.json` 的 `when / notWhen`。
 - **不给题材枚举或例题模板**：code 型的内容必须由 storyboard 当场决定。
 - **字体写 manifest 键**：code 场在 `scene.resources` 声明；params 模板在代码里写死并在 `template.resources` 声明；字幕在 `captions.font` 写键。任何地方都不写字体 `src`。
-- **不重复定义目录与镜头参考格式**：这些只在 `SKILL.md` 定义一次，`recipe.md` 只写一句「写法见 `ref-shots/`」。
+- **不规定统一画风**：code 型文档只写技术边界，不把某种构图、配色或镜头顺序写成通用规则。
 - **数值要能追溯到 `recipe.json`**：`recipe.md` 的「参数速查」应与 `rules / captions / audio / template` 一致，不另造一套。
 
 ---
@@ -271,51 +273,7 @@ recipes/<id>/
 
 ---
 
-## 7. ref-shots（仅 code 型）
-
-`ref-shots/` 里每个 `.js` 是一个独立镜头参考：文件头声明元数据，注释块之后就是可以直接放进 `scene.code` 的代码。
-
-### 文件头
-
-```js
-/* @ticktoon-ref-shot
-{
-  "title": "逐字弹入",
-  "note": "大字占满画面，适合口号或结论",
-  "duration": 1.8576,
-  "sfx": [
-    { "name": "common-pop", "at": 0.65, "volume": 0.2 }
-  ],
-  "resources": [
-    { "type": "font", "name": "sans-900" }
-  ],
-  "tags": ["快闪", "大字"]
-}
-*/
-// 下面是这一场的 scene.code
-```
-
-必填：
-
-- `title`：非空字符串
-- `duration`：大于 0 的秒数
-- `resources`：数组；没有资源写 `[]`
-
-可选：`note`、`bg`、`thumbTime`、`tags`、`component`、`orientation`（`landscape / portrait`）、`sfx`。`bg` 只给 lab 预览用，不写进 storyboard；`sfx` 与 `scene.sfx` 同形，会进入镜头参考的编译和试听。
-
-资源规则与 code 场景一致：`font` 只写 manifest 键，`image / video` 必须写 `src`。
-
-### 约定
-
-- 文件名用描述性英文，不加 `01-` / `02-` 序号；不建 `README.md` 或 `manifest.json`。
-- 镜头参考可以随时增删；只复用结构、节拍与 kit 用法，不要照抄题材。
-- `tt new` 不复制镜头参考。
-- `tt recipe audit` / `tt ci` 会读取全部镜头参考，合成一部只用于回归的 storyboard 再编译。
-- `tt lab --recipe <id>` 逐个打开镜头参考，走真实编译与引擎预览；页面里改代码只影响预览，不回写文件。
-
----
-
-## 8. template.js（仅 params 型）
+## 7. template.js（仅 params 型）
 
 固定满幅模板，顶层函数签名固定：
 
@@ -334,11 +292,11 @@ function draw(g, p) {
 
 ---
 
-## 9. 加载与编译流程
+## 8. 加载与编译流程
 
 ### 9.1 载入货架
 
-`loadCatalog()`（[platform/compile/schema.mjs](../platform/compile/schema.mjs)）启动时扫描 `recipes/**/recipe.json`：
+`loadCatalog()`（[schema.mjs](../skills/ticktoon/platform/compile/schema.mjs)）启动时扫描 `recipes/**/recipe.json`：
 
 1. 读 `recipe.json`；
 2. 挂上目录、`recipe.md` 全文、params 模板的 `drawSource`；
@@ -353,10 +311,10 @@ function draw(g, p) {
 
 | 阶段 | recipe 在哪起作用 |
 |---|---|
-| ① schema | 校验 `recipe` 存在、`mode` 匹配、`scene.code / params` 互斥；按 `template.params` 补齐参数；校验资源与字体键；应用字幕默认值 |
-| ② resolve | `audio.mood` → BGM 文件；`template.defaultSfx / sfxTrack` → SFX；旁白交给 TTS 或按 4.6 字/秒估算 |
+| ① schema | 校验 `recipe` 存在、`mode` 匹配、`scene.code / params` 互斥；解析可选 `setup`；按 `template.params` 补齐参数；校验资源与字体键；应用字幕配置和 `uses.audio`。`needs` 不是 storyboard 输入键 |
+| ② resolve | 解析有效 recipe audio（含 `uses.audio` 顶层覆盖）、BGM、`template.defaultSfx / sfxTrack` 与 TTS；无语音时长时按 4.6 字/秒估算 |
 | ③ plan | 排时间轴、镜头时长、字幕分句；不读 recipe 文档 |
-| ④ emit | code 场注入 kit、`RULES`、`FONTS` 与 `scene.resources`；params 场注入 `draw(g, p)`、`G0 / P0`、`template.resources` 与打字音效 |
+| ④ emit | code 场注入 kit、`RULES`（缺省为 `{}`）、`FONTS` 与 `scene.resources`；`scene.setup` 放在 draw 外执行一次，并按代码事实推断内部 `needs`；params 场注入 `draw(g, p)`、`G0 / P0`、`template.resources` 与打字音效 |
 | ⑤ check | params 模板字体是否声明、媒体 `params.src` 是否为空 |
 | ⑥ assemble | 合成 scenes 与 audio；code 场边界在 emit 后先展开为 A' + T + B' 双帧视觉节点，音频仍按原始逻辑场生成 |
 
@@ -364,15 +322,14 @@ function draw(g, p) {
 
 ---
 
-## 10. 校验、审计与回归
+## 9. 校验、审计与回归
 
 | 命令 | 做什么 | 不做什么 |
 |---|---|---|
-| `tt recipe audit` | 逐条：recipe 结构校验；params 编译骨架；code 编译骨架 + 合成全部 ref-shots | 不起浏览器、不判视觉质量 |
+| `tt recipe audit` | 逐条：recipe 结构校验；编译 params / code skeleton | 不起浏览器、不判视觉质量 |
 | `tt ci` | 全货架快速回归 | 不导视频 |
 | `tt ci --deep` | 复用 `tt qa` 管线做深度检查（params 跳过） | 不做审美评分 |
-| `tt ci --baseline` | 记录每条 recipe 的编译指纹与构建状态 | 不存像素、不做图像回归 |
-| `tt lab --recipe <id>` | code 型镜头参考实验室：真实编译 + 引擎预览，可改代码重跑 | 不回写 `ref-shots/` |
+| `tt ci --baseline` | 记录每条 recipe 骨架的编译指纹与构建状态 | 不存像素、不做图像回归 |
 
 视觉好坏由 12 格联系表与 `tt probe` 交给人审，机器只保证「结构合法、能编译、能画出来」。
 
@@ -383,7 +340,7 @@ function draw(g, p) {
 | `RECIPE_ABI_UNSUPPORTED` | `abi` 不是 `"1"` |
 | `RECIPE_UNKNOWN_KEY` | `recipe.json` 有未知字段 |
 | `RECIPE_WHEN_INVALID` / `RECIPE_NOTWHEN_INVALID` | `when` / `notWhen` 不是非空字符串数组 |
-| `RECIPE_RULES_MISSING` / `RECIPE_FORBID_EMPTY` | 缺 `rules` 或 `forbid` 为空 |
+| `RECIPE_RULES_MISSING` / `RECIPE_FORBID_EMPTY` | params 缺 `rules`，或 `forbid` 为空；code 省略整个 `rules` 合法，但提供的 `forbid` 不能为空 |
 | `RECIPE_CAPTION_FONT_UNKNOWN` | `captions.font` 不是 manifest 键 |
 | `RECIPE_TEMPLATE_MISSING` / `RECIPE_TEMPLATE_UNEXPECTED` | params 缺 template，或 code 多写了 template |
 | `TEMPLATE_DRAW_NOT_FOUND` / `TEMPLATE_DRAW_FUNCTION` | `draw` 路径不存在，或文件里没有 `function draw(g, p)` |
@@ -395,18 +352,18 @@ function draw(g, p) {
 | `PARAM_MAXCHARS` / `PARAM_MAXITEMS` / `PARAM_MINITEMS` | 字数、项数越界 |
 | `PARAM_MINLINES` / `PARAM_MAXLINES` | 多行文本的可见行数不符合契约 |
 | `SCENE_CODE_REQUIRED` / `SCENE_PARAMS_REQUIRED` | 场景内容形态与 `mode` 不符 |
-| `RECIPE_DOC_MISSING` | code recipe 缺少 `recipe.md` |
-| `REF_SHOT_HEADER_MISSING` / `REF_SHOT_META_INVALID` | 镜头参考文件头缺失或字段不合法 |
+| `SCENE_SETUP_IN_PARAMS_MODE` | params 场写了 `setup`；`needs` 对所有 storyboard 场都是未知键 |
+| `SKELETON_MISSING` | 缺少建工程与回退审计所需的 `skeleton.storyboard.json` |
 
 ---
 
-## 11. 新增一条 recipe 的检查清单
+## 10. 新增一条 recipe 的检查清单
 
 1. 建目录 `recipes/<id>/`，`id` 与目录名一致。
-2. 写 `recipe.json`：`abi: "1"`、`mode`、`keywords / when / notWhen`、`rules / captions / audio`；params 型再写 `template`。
-3. 写 `recipe.md`：定位 → 内容怎么写 → code 型的画面规范 → 参数速查 → 示例。**不要写选择信息。**
-4. 写 `skeleton.storyboard.json`：params 型给完整样例，code 型给最小空壳；两条都要能编译。
-5. code 型：加 `ref-shots/`，每个文件按约定写文件头；至少覆盖该 recipe 的主要写法。
+2. 写 `recipe.json`：`abi: "1"`、`mode`、`keywords / when / notWhen`；按需写 `captions / audio / pacing`。params 型必须写 `rules`（含 `safeMargin`、`forbid`）与 `template`；code 型可省略 `rules`。
+3. 按需写 `recipe.md`：params 型通常写固定视觉与参数速查；code 型只写必要技术边界。**不要写选择信息，也不要把可选审美经验写成所有 code 场景的强制规则。**
+4. 写 `skeleton.storyboard.json`：params 型给完整样例，code 型给最小可编译样例；两条都要能编译。
+5. 确认 skeleton 能独立编译；code 型直接维护自由场景代码。
 6. params 型：加 `template.js`，顶层 `function draw(g, p)`；字体键写死并在 `template.resources` 声明。
 7. 跑 `tt recipe audit`；全绿后再进 lab 或真实工程。
 

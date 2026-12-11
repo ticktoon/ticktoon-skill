@@ -37,7 +37,7 @@ for (let index = 0; index < demos.length; index += 1) {
   const dir = path.join(STYLES, demo.label);
   mkdirSync(dir, { recursive: true });
   const storyboard = {
-    recipe: 'whiteboard-explainer',
+    recipe: 'general',
     format: { w: 1920, h: 1080, fps: 30 },
     meta: { title: `字幕 kit · ${demo.label}`, styleLab: 'caption-kit' },
     scenes: [{

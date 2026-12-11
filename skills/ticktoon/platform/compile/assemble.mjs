@@ -35,7 +35,7 @@ export function buildSrt(scenes) {
 /**
  * @returns {{ composition, events, bag }}
  */
-export function assemble({ scenes, audioScenes = scenes, resolved, generatedAudio = null, format, bag }) {
+export function assemble({ scenes, audioScenes = scenes, resolved, generatedAudio = null, format, bag, overrunIds = null }) {
   const duration = round3(scenes.reduce((sum, s) => sum + s.duration, 0));
   if (scenes.length === 0) {
     bag.error('ASM_NO_SCENES', '', '没有场景');
@@ -139,7 +139,7 @@ export function assemble({ scenes, audioScenes = scenes, resolved, generatedAudi
       ...(sfxMeta.sfxEvents || []),
     ];
     for (const cue of cues) {
-      const entry = resolved.sfx.get(cue.sfx);
+      const entry = resolved.sfx.get(cue.sfx || cue.name);
       if (!entry) continue;
       const at = round3(scene.start + cue.at);
       pushSfxEvent(entry, at, entry.duration || 0.3, {
@@ -173,6 +173,9 @@ export function assemble({ scenes, audioScenes = scenes, resolved, generatedAudi
   });
 
   // --- 引擎同款不变量 ---
+  // 已知旁白超时长的场（NARRATION_OVER_TARGET）不再重复报 cue / 音频越界：
+  // 它们是同一个根因的派生结果，堆四条只会让 agent 去改 cue 时间而不是改文案。
+  const overrun = overrunIds && overrunIds.size > 0;
   let cursor = 0;
   scenes.forEach((scene, i) => {
     if (Math.abs(scene.start - cursor) > 1e-3) {
@@ -180,6 +183,7 @@ export function assemble({ scenes, audioScenes = scenes, resolved, generatedAudi
         `场景 ${scene.id} 的起点 ${scene.start} 与累加值 ${round3(cursor)} 不一致`);
     }
     cursor = round3(cursor + scene.duration);
+    if (overrunIds?.has(scene.id)) return;
     for (const cue of scene.cues || []) {
       if (cue.end > scene.duration + 1e-6) {
         bag.error('ASM_CUE_OVERFLOW', `scenes[${i}]`,
@@ -188,12 +192,14 @@ export function assemble({ scenes, audioScenes = scenes, resolved, generatedAudi
     }
   });
 
-  events.forEach((event, i) => {
-    if (event.at + event.duration > duration + 1e-6) {
-      bag.error('ASM_AUDIO_OVERFLOW', `audio[${i}]`,
-        `音频事件 ${event.src} 结束于 ${round3(event.at + event.duration)}s，超出片长 ${duration}s`);
-    }
-  });
+  if (!overrun) {
+    events.forEach((event, i) => {
+      if (event.at + event.duration > duration + 1e-6) {
+        bag.error('ASM_AUDIO_OVERFLOW', `audio[${i}]`,
+          `音频事件 ${event.src} 结束于 ${round3(event.at + event.duration)}s，超出片长 ${duration}s`);
+      }
+    });
+  }
 
   const composition = {
     version: '1.0',

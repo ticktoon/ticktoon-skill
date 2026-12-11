@@ -23,7 +23,7 @@
   "scorePreset": "chronicle",
   "soundPreset": "chronicle",
   "bpm": 84,
-  "seed": "paper-chronicle",
+  "seed": "my-film",
   "voiceRms": 0.07,
   "duckDb": 8,
   "gapDb": 11
@@ -58,7 +58,7 @@
 
 emit 在 TTS 时长确定后换算为 `at = cues[cue].start + offset`。也可直接写绝对 `at`。可选参数：`gain / dur / dir / size / pan / keep`。
 
-`type` 是声音设计语义，不是 manifest 键；实际波形由当前 preset 和事件参数生成。ref-shot 的演示 cue 不进入编译期，因此 ref-shot 使用与演示时间轴一致的绝对 `at`。
+`type` 是声音设计语义，不是 manifest 键；实际波形由当前 preset 和事件参数生成。演示 cue 使用与场景时间轴一致的绝对 `at`。
 
 ## 人声与缓存
 
@@ -66,4 +66,4 @@ emit 在 TTS 时长确定后换算为 `at = cues[cue].start + offset`。也可�
 
 正式工程写到 `<工程>/out/audio/`；`write:false` 的 audit/分析构建统一写到根目录 `output/audio/`，不能写进 `recipes/<id>/`；lab 写到 `output/lab/audio/`。文件名由生成器、预设、plan 和适配器版本 hash 决定；描述未变化时直接复用。这些文件都是构建产物，不是素材库。
 
-混音分析作为 `nice / AUDIO_MIX` 诊断写入 report，不阻止构建。最终 LUFS 不在本模块内，仍属于导出后工序。
+混音分析作为 `nice / AUDIO_MIX` 诊断写入 report，不阻止构建。工具链不做 LUFS 母带、动态压缩或 FFmpeg 后处理；响度边界见仓库 `docs/AUDIO.md`。

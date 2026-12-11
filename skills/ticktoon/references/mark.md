@@ -60,12 +60,6 @@ TT.mark.divider(ctx, { at: [540, 1000], length: 720, orient: 'h', color: acc, wi
 - **对勾、叉的手写感来自笔势和提按**：`check` 的两条二次曲线共享折点并合并为一笔，整体 `taper:'end'` 收尖；`cross` 用微弧粗笔与圆润端点。不要加逐点抖动。
 - **数字圈要稳**：`numberCircle` 只有 2、3 次低频轮廓；所有标注都关闭 pen 的逐点高频扰动。
 - **云朵扇贝**：`box.shape:'cloud'` 的扇贝幅度是内部质感，不暴露强度参数；只调 `radius`、`width` 和位置。
-- **不要超线宽规范**：线宽用 `RULES.stroke` 的三档（见白板 contract），标注是“中档”的典型消费者。
+- **线宽服务于本片层级**：按画面尺度和主次关系设置 `width`，标注通常使用比主轮廓更细的线宽。
 - **确定性**：不要在参数里放 `Math.random()`（静态扫描会拦），要变化用 `seed`。
 - **墨迹框**：mark 的框自动并入场景 bbox，供 `tt probe` 和 12 格联系表定位；画出安全框不再自动判 must。
-
-## 扩展词条
-
-照 `mark.js` 内现有词条的模式：生成中心线点列 → 交给 `TT.pen.stroke`（或填充后调 `TT.pen.addBox`）→ 返回 `{ box, length }`。在 `entries` 里加 `desc` 和 `when`。禁止在词条里内嵌题材（“画一条鱼”不是词条，`arrow` + `circle` 组合才是）。
-
-手绘形变统一用 `smoothWobble` / `loopPoints` 的低频正弦，不要给单个词条另造一套抖动参数；短元素先用 `shortAttenuation` 衰减幅度。

@@ -26,9 +26,12 @@
     "snapshot": "node scripts/snapshot.mjs"
   },
   "dependencies": {
-    "ticktoon": "1.0.4",
+    "acorn": "^8.19.0",
+    "eslint-scope": "^8.4.0",
+    "globals": "^16.5.0",
     "msedge-tts": "^2.1.1",
-    "ws": "^8.22.0",
-    "ticktoon-assets": "^1.0.0"
+    "ticktoon": "1.0.4",
+    "ticktoon-assets": "^1.0.0",
+    "ws": "^8.22.0"
   }
 }

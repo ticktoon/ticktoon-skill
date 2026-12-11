@@ -1,0 +1,25 @@
+{
+  "recipe": "repo-explainer",
+  "format": {
+    "w": 1920,
+    "h": 1080,
+    "fps": 30
+  },
+  "meta": {
+    "title": "未命名开源项目讲解"
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "duration": 5,
+      "code": [
+        "ctx.fillStyle = '#080D14';",
+        "ctx.fillRect(0, 0, W, H);",
+        "TT.text(ctx, 'Project name', W / 2, H / 2, 112, { fontKey: 'sans-900', color: '#F4EFE6', align: 'center' });"
+      ],
+      "resources": [
+        { "type": "font", "name": "sans-900" }
+      ]
+    }
+  ]
+}

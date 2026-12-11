@@ -50,6 +50,6 @@ FILM = {
 }
 ```
 
-章节名依次取 `scene.params.kicker`、`scene.note`、`scene.id`。code 场用 `FILM.start + api.t` 作为当前时间；params 模板可通过 `g.film` 读取同一份数据。
+章节名依次取 `scene.params.kicker`、`scene.note`、`scene.id`。code 场用 `FILM.start + api.t` 作为当前全片时间。
 
-`FILM` 只提供时间轴数据，不会自动绘制进度条。只有场景显式调用 `TT.progress.chapters` 时才出现。后续其他进度形式应继续挂在 `TT.progress` 下，不新建平级命名空间。
+`FILM` 只提供时间轴数据，不会自动绘制进度条；只有场景显式调用 `TT.progress.chapters` 时才出现。

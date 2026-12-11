@@ -1,35 +1,52 @@
-# 交付前检查与 12 格联系表
+# 画面检查与 12 格联系表
 
-> `params` 配方（news-broadcast / bar-race / footage）使用固定模板，不跑 `tt qa`；build 后直接 `tt preview`。`tt qa` 对 params 工程会自动跳过；仍会做一次编译校验，参数/资源不合法时按 build 报错。
+`general` 等 code 配方在 preview 前跑 `tt qa`；params 配方使用固定模板，build 后直接 preview，不跑 QA。`tt qa` 对 params 工程会自动跳过，但仍会做编译校验。
 
-## 命令
+## 常规检查
 
 ```bash
-node "$SKILL_DIR/platform/cli.mjs" qa --dir <dir>             # 轻校验：must 必须 0，同时产出 12 格联系表
-node "$SKILL_DIR/platform/cli.mjs" det --twice --dir <dir>    # 编译指纹，两次必须一致
+node "$SKILL_DIR/platform/cli.mjs" qa --dir <dir>
 ```
 
-- `det` 比对的是规范化 `composition.json` 的 SHA-256，不是像素或 MP4 字节；带 `--tts` 时第一次会接 TTS、第二次强制不接，只有不带 `--tts` 才是严格同输入链。CI 内部两次都不接 TTS。
-- `qa` 一次 build + 一次浏览器会话采样约 24–30 帧，只判两类硬问题：`RENDER_PAGE_ERROR` 与 `QA_INK_EMPTY`。安全框、碰撞、文字互压、字幕带、对比度、停留、时间维都**不自动判定**，直接看联系表。**只对 `code` 配方运行；`params` 配方使用固定模板，自动跳过。**
-- 拿不准成片什么样：看 `review/qa-sheet.png` 的 12 格联系表（`tt qa` 自动生成），不要另跑抽帧命令。`code` 配方在 `must=0` 且联系表无明显问题后直接进入 `tt preview`，交用户人工检查；不要再用 `stills` 重复确认构图、稳定帧或入场过程。**禁止 FFmpeg 抽帧，禁止为了核对画面先导出 MP4 再截图；只有用户指定时刻或需要布局凭据时才用 `tt stills`。**
+`qa` 会进行一次轻量浏览器渲染检查，只自动判定：
 
-需要指定时刻的静帧时直接运行：
+- `RENDER_PAGE_ERROR`：场景执行或渲染报错；
+- `QA_INK_EMPTY`：执行后没有可见墨迹。
+
+安全框、碰撞、文字互压、字幕带、对比度、停留和时间节奏不由自动阈值判断，需要实际查看 `review/qa-sheet.png` 的 4×3 联系表。`must=0` 且联系表没有明显问题后直接打开 Preview Studio，不要继续用 `stills` 反复确认入场、稳定帧或透明度。
+
+禁止用 FFmpeg 抽帧，也禁止先导出 MP4 再截图检查。
+
+## 联系表怎么读
+
+联系表是发现问题的证据，不是评分卡。按本片表达目标扫一遍：
+
+1. 开场是否已经给出本题的视觉锚点，而不是空画面或半笔？
+2. 收尾是否收住，没有残留半句话或未完成的主体？
+3. 主体和文字在正常观看距离是否清楚？
+4. 相邻格是否有信息或视觉推进？连续多格几乎静止时，检查节奏是否卡住。
+5. 字幕、注记和主体是否被截断或突然跳到意料之外的位置？
+
+发现具体问题后只改 storyboard，再 build 和复查。完整预览不能被联系表替代。
+
+## 定点排障
+
+只有用户指定时刻，或已经确认具体缺陷、需要该时刻的布局凭据时，才运行：
 
 ```bash
 node "$SKILL_DIR/platform/cli.mjs" stills 5.6 --dir <dir>
-# 输出 t5.60s 的完整 PNG 静帧和该时刻布局凭据，不需要 FFmpeg。
+node "$SKILL_DIR/platform/cli.mjs" probe --t 5.6 --dir <dir>
 ```
 
-## 12 格联系表怎么读（不打分）
+- `stills` 输出指定时刻的完整 PNG 和布局凭据。
+- `probe` 输出该时刻的文字、墨迹、安全框和字幕带等信息。
+- 文字与墨迹是两类凭据：`fillText` 进入文字记录，不代替笔迹 / 图形的 ink 范围。
+- 字幕带位置由 `uses.captions.at` 和样式决定；主体是否压入字幕带以实际字幕框或 probe 为准。
 
-`tt qa` 把全片按时间顺序排成 4×3 的联系表，每格下方有时间码。先整体扫一遍，再放大看有问题的那一格；不要逐格打分。
+## 导出前与编译回归
 
-按这 5 个问题看：
+```bash
+node "$SKILL_DIR/platform/cli.mjs" det --twice --dir <dir>
+```
 
-1. **开场**：第一格（约 6% 处）是否已经给出本题的锚点（标题、主形状或一个问题），而不是空纸或半笔？
-2. **收尾**：末格（约 94% 处）是否收住？不该还留着半句话、半幅图或一支笔尖。
-3. **可读性**：每格的主体是否一眼能认出；文字是否能在正常观看距离读清。哪一格需要眯眼，就回 storyboard 减字或放大层级。
-4. **推进**：相邻格之间有没有变化（主体增加、视角变化、停顿）。连续三格几乎一样，就要问这一场是否没有信息增量。
-5. **稳定**：字幕/注记是否总落在同一块区域。某格突然跳到别处或被画框截断，先查字幕样式和这一场的 `TT.text` / `TT.captionKit` 参数。
-
-联系表只是视觉证据，不是评分卡，也不能替代完整预览。`code` 配方发现问题回到 storyboard 改，改完重跑 `tt qa` 看新图；`params` 配方直接改参数并 preview。
+`det` 比较规范化 composition 的指纹，两次应一致；它不保证像素或 MP4 字节一致。带 `--tts` 的首次构建不作为严格同输入双编译。`det` 用于用户明确要求导出前的检查或编译回归，不是每次改稿都要执行的视觉检查。错误对照见 [troubleshooting.md](troubleshooting.md)。
