@@ -320,7 +320,9 @@ export async function launchChrome({ env = process.env, headless = true, args = 
         const [value] = readFileSync(portFile, 'utf8').trim().split(/\r?\n/);
         if (value) { port = Number(value); break; }
       }
-      if (child.exitCode !== null) throw new Error(`Chrome 启动失败（退出码 ${child.exitCode}）：${stderr.split(/\r?\n/).slice(-3).join(' ')}`);
+      // Windows 上 chrome.exe 是启动器：它把真正的浏览器进程拉起来后会立刻以 0 退出，
+      // 而 DevToolsActivePort 由后者写入。这里只有非 0 退出才算失败，0 退出继续等端口。
+      if (child.exitCode !== null && child.exitCode !== 0) throw new Error(`Chrome 启动失败（退出码 ${child.exitCode}）：${stderr.split(/\r?\n/).slice(-3).join(' ')}`);
       if (Date.now() > deadline) throw new Error(`Chrome 启动超时：${stderr.split(/\r?\n/).slice(-3).join(' ')}`);
       await sleep(50);
     }

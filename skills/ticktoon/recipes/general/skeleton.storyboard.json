@@ -1,0 +1,27 @@
+{
+  "recipe": "general",
+  "format": {
+    "w": 1920,
+    "h": 1080,
+    "fps": 30
+  },
+  "meta": {
+    "title": "自由 Canvas 视频"
+  },
+  "scenes": [
+    {
+      "id": "s01",
+      "duration": 5,
+      "code": [
+        "ctx.fillStyle = '#080D14';",
+        "ctx.fillRect(0, 0, W, H);",
+        "TT.text(ctx, 'Your idea, drawn frame by frame.', W / 2, H / 2, 72, {",
+        "  fontKey: 'sans-900', color: '#F4EFE6', align: 'center', baseline: 'middle'",
+        "});"
+      ],
+      "resources": [
+        { "type": "font", "name": "sans-900" }
+      ]
+    }
+  ]
+}

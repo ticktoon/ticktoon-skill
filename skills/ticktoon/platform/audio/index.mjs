@@ -11,14 +11,40 @@ import path from 'node:path';
 import { compose, writeWav as writeBgmWav } from './upstream/bgm.mjs';
 import { renderPlan, writeWav as writeMusicWav } from './upstream/music.mjs';
 import { renderSfx } from './upstream/sound.mjs';
-import chronicleScore from './presets/chronicle-score.mjs';
-import chronicleSound from './presets/chronicle-sound.mjs';
 
-const ADAPTER_VERSION = 1;
+const ADAPTER_VERSION = 5;
 process.env.BV_LANG ||= 'zh';
-const PRESETS = {
-  chronicle: { score: chronicleScore, sound: chronicleSound },
-};
+
+// 总线：先把整体推到目标 RMS，再软限幅，最后归一到 -0.7 dBFS
+function master(L, R) {
+  const n = L.length;
+  let sum = 0;
+  let peak = 0;
+  for (let i = 0; i < n; i += 1) {
+    sum += L[i] * L[i] + R[i] * R[i];
+    const a = Math.abs(L[i]);
+    const b = Math.abs(R[i]);
+    if (a > peak) peak = a;
+    if (b > peak) peak = b;
+  }
+  const rms = Math.sqrt(sum / (2 * n));
+  const g = Math.min(5, Math.max(1, 0.09 / Math.max(rms, 1e-5)));
+  let p2 = 0;
+  for (let i = 0; i < n; i += 1) {
+    L[i] = Math.tanh(L[i] * g * 1.06);
+    R[i] = Math.tanh(R[i] * g * 1.06);
+    const a = Math.abs(L[i]);
+    const b = Math.abs(R[i]);
+    if (a > p2) p2 = a;
+    if (b > p2) p2 = b;
+  }
+  const g2 = 0.80 / Math.max(p2, 1e-6);
+  for (let i = 0; i < n; i += 1) {
+    L[i] *= g2;
+    R[i] *= g2;
+  }
+  return { rms, peak, gain: g * g2 };
+}
 
 function narrationLines(planned) {
   const lines = [];
@@ -32,11 +58,7 @@ function narrationLines(planned) {
 }
 
 function sceneEnergy(scene) {
-  if (Number.isFinite(scene.audio?.energy)) return scene.audio.energy;
-  const text = `${scene.note || ''} ${scene.id || ''}`;
-  if (/夜哭|悲|冷|grief/i.test(text)) return 1;
-  if (/斩|高潮|斩击|clash|cut/i.test(text)) return 3;
-  return 2;
+  return Number.isFinite(scene.audio?.energy) ? scene.audio.energy : 2;
 }
 
 function audioPlan(recipe, planned, emitted, resolved) {
@@ -46,7 +68,7 @@ function audioPlan(recipe, planned, emitted, resolved) {
     at: scene.start,
     energy: sceneEnergy(scene),
     name: scene.note || scene.id,
-    hit: scene.audio?.hit ?? /斩|高潮|斩击|clash/i.test(`${scene.note || ''} ${scene.id || ''}`),
+    hit: scene.audio?.hit === true,
   }));
   if (!sections.length) sections.push({ at: 0, energy: 2, name: 'main' });
   const moments = [];
@@ -68,13 +90,11 @@ function audioPlan(recipe, planned, emitted, resolved) {
         ...(event.size !== undefined ? { size: event.size } : {}),
         ...(event.pan !== undefined ? { pan: event.pan } : {}),
         ...(event.keep !== undefined ? { keep: event.keep } : {}),
+        ...(event.cut !== undefined ? { cut: event.cut } : {}),
+        ...(event.params && typeof event.params === 'object' ? event.params : {}),
       });
     }
   }
-  const last = planned.scenes.at(-1);
-  const logoAt = last && /结尾|endcard/i.test(`${last.note || ''} ${last.id || ''}`)
-    ? last.start + 2.6
-    : Math.max(0, duration - 1.6);
   const seed = audio.seed || planned.storyboard?.meta?.title || recipe.id;
   const voice = {
     lines: narrationLines(planned),
@@ -84,13 +104,13 @@ function audioPlan(recipe, planned, emitted, resolved) {
   };
   return {
     duration,
-    bpm: audio.bpm ?? 84,
+    bpm: audio.bpm ?? audio.score?.bpm ?? 120,
     offset: audio.offset ?? 0.5,
     music: { seed },
     sections,
     moments,
     sfx,
-    logoAt,
+    logoAt: null,
     voice,
     chapters: planned.scenes.map((scene) => ({ start: scene.start, end: scene.start + scene.duration })),
   };
@@ -99,9 +119,20 @@ function audioPlan(recipe, planned, emitted, resolved) {
 function keyOf(mode, recipe, plan) {
   const audio = recipe.audio || {};
   return createHash('sha256').update(JSON.stringify({
-    version: ADAPTER_VERSION, mode, style: audio.style || 'history',
-    score: audio.scorePreset || 'chronicle', sound: audio.soundPreset || 'chronicle', plan,
+    version: ADAPTER_VERSION, mode, audio, plan,
   })).digest('hex').slice(0, 16);
+}
+
+function soundPalette(audio) {
+  return {
+    space: audio.space,
+    ambience: audio.ambience,
+    vary: audio.vary,
+    sounds: audio.sounds || {},
+    hit: audio.hit ?? null,
+    rise: audio.rise ?? null,
+    logo: audio.logo ?? null,
+  };
 }
 
 function event(src, duration, role) {
@@ -111,23 +142,25 @@ function event(src, duration, role) {
 /** Returns null for recipes that still use static assets. */
 export async function generateProjectAudio({ recipe, planned, emitted, audioDir }) {
   const audio = recipe?.audio || {};
-  const mode = audio.generator;
-  if (!mode) return null;
-  if (!['score', 'bgm'].includes(mode)) throw new Error(`未知音频生成器 "${mode}"（可用 score / bgm）`);
+  const mode = audio.generator || null;
+  if (mode && !['score', 'bgm'].includes(mode)) throw new Error(`未知音频生成器 "${mode}"（可用 score / bgm）`);
   const plan = audioPlan(recipe, planned, emitted);
-  const key = keyOf(mode, recipe, plan);
+  if (!mode && plan.sfx.length === 0) return null;
+  const key = keyOf(mode || 'sfx', recipe, plan);
   const seed = Number.parseInt(key.slice(0, 8), 16);
   mkdirSync(audioDir, { recursive: true });
 
   if (mode === 'score') {
-    const preset = PRESETS[audio.scorePreset || 'chronicle'];
-    const palette = PRESETS[audio.soundPreset || 'chronicle'];
-    if (!preset || !palette) throw new Error('score / sound 预设不存在');
+    if (!audio.score || !Array.isArray(audio.score.parts) || audio.score.parts.length === 0) {
+      throw new Error('audio.score.parts 必须显式提供；不再有 chronicle 默认配乐');
+    }
     const filename = `accompaniment-${key}.wav`;
     const file = path.join(audioDir, filename);
     const src = `job:audio/${filename}`;
     if (existsSync(file)) return { events: [event(src, plan.duration, 'bgm')], info: { cached: true, mode } };
-    const rendered = renderPlan(plan, { score: preset.score, palette: palette.sound, voice: plan.voice });
+    const score = { ...audio.score, bpm: audio.score.bpm ?? plan.bpm };
+    const rendered = renderPlan(plan, { score, palette: soundPalette(audio), voice: plan.voice });
+    master(rendered.L, rendered.R);
     writeMusicWav(file, rendered.L, rendered.R);
     return {
       events: [event(src, plan.duration, 'bgm')],
@@ -135,6 +168,20 @@ export async function generateProjectAudio({ recipe, planned, emitted, audioDir 
     };
   }
 
+  if (!mode) {
+    const filename = `effects-${key}.wav`;
+    const file = path.join(audioDir, filename);
+    const src = `job:audio/${filename}`;
+    const cached = existsSync(file);
+    if (!cached) {
+      const rendered = renderSfx(plan, soundPalette(audio), plan.duration, seed);
+      master(rendered.L, rendered.R);
+      writeMusicWav(file, rendered.L, rendered.R);
+    }
+    return { events: [event(src, plan.duration, 'sfx')], info: { cached, mode: 'sfx' } };
+  }
+
+  if (!audio.style) throw new Error('bgm 模式必须显式提供 audio.style');
   const filename = `bgm-${key}.wav`;
   const file = path.join(audioDir, filename);
   const src = `job:audio/${filename}`;
@@ -142,7 +189,7 @@ export async function generateProjectAudio({ recipe, planned, emitted, audioDir 
   let cached = existsSync(file);
   if (!cached) {
     const rendered = compose({
-      style: audio.style || 'history',
+      style: audio.style,
       duration: plan.duration,
       lines: plan.voice.lines,
       chapters: plan.chapters,
@@ -160,11 +207,12 @@ export async function generateProjectAudio({ recipe, planned, emitted, audioDir 
   const effectFile = path.join(audioDir, effectName);
   const effectSrc = `job:audio/${effectName}`;
   if (!existsSync(effectFile)) {
-    const palette = PRESETS[audio.soundPreset || 'chronicle']?.sound;
+    const palette = soundPalette(audio);
     const rendered = renderSfx(plan, palette, plan.duration, seed);
+    master(rendered.L, rendered.R);
     writeMusicWav(effectFile, rendered.L, rendered.R);
     cached = false;
   }
   events.push(event(effectSrc, plan.duration, 'sfx'));
-  return { events, info: { cached, mode, style: audio.style || 'history' } };
+  return { events, info: { cached, mode, style: audio.style } };
 }

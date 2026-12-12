@@ -149,26 +149,18 @@ export function parseRefShot(source, file = '<ref-shot>') {
   };
 }
 
-/** 读取 recipe 的 ref-shots/。目录不存在、为空、文件格式错误都返回错误，不抛异常。 */
+/** 读取可选的 ref-shots/。目录不存在或为空不是错误；格式错误仍会返回。 */
 export function readRecipeRefShots(recipeDir) {
   const refShotsDir = path.join(recipeDir, 'ref-shots');
   const errors = [];
   if (!existsSync(refShotsDir)) {
-    return {
-      dir: refShotsDir,
-      refShots: [],
-      errors: [fail('REF_SHOTS_MISSING', 'code recipe 必须有 ref-shots/ 目录', 'ref-shots/')],
-    };
+    return { dir: refShotsDir, refShots: [], errors };
   }
   const files = readdirSync(refShotsDir)
     .filter((name) => name.endsWith('.js'))
     .sort();
   if (!files.length) {
-    return {
-      dir: refShotsDir,
-      refShots: [],
-      errors: [fail('REF_SHOTS_EMPTY', 'ref-shots/ 里至少要有 1 个 .js 镜头参考', 'ref-shots/')],
-    };
+    return { dir: refShotsDir, refShots: [], errors };
   }
 
   const refShots = [];
@@ -269,7 +261,7 @@ function footageRegressionInput(root, skeleton) {
  * 返回一条 recipe 的回归输入。
  *
  * - params：直接编译 `skeleton.storyboard.json`。
- * - code：把 `ref-shots/` 合成临时 storyboard，写到 `output/ci/<id>/` 再编译。
+ * - code：有 ref-shots 时合成临时 storyboard；没有时直接编译 skeleton。
  */
 export function recipeRegressionInput({ root, recipe, write = true }) {
   const errors = [];
@@ -283,13 +275,11 @@ export function recipeRegressionInput({ root, recipe, write = true }) {
     return { kind: 'params', file: skeleton, errors, refShots: [] };
   }
 
-  const doc = path.join(recipe.dir, 'recipe.md');
-  if (!existsSync(doc)) {
-    errors.push(fail('RECIPE_DOC_MISSING', 'recipe 必须有 recipe.md（创作纲要 + 画法规范）', 'recipe.md'));
-  }
-
   const { refShots, errors: refShotErrors } = readRecipeRefShots(recipe.dir);
   errors.push(...refShotErrors);
+  if (!refShots.length) {
+    return { kind: 'code', source: 'skeleton', file: skeleton, errors, refShots };
+  }
   if (errors.length) return { kind: 'code', file: null, errors, refShots };
 
   const storyboard = refShotsStoryboard({ recipe, refShots, errors });
@@ -301,5 +291,5 @@ export function recipeRegressionInput({ root, recipe, write = true }) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(file, JSON.stringify(storyboard, null, 2) + '\n');
   }
-  return { kind: 'code', file, errors, refShots, storyboard };
+  return { kind: 'code', source: 'ref-shots', file, errors, refShots, storyboard };
 }

@@ -190,11 +190,27 @@ export function planStoryboard({ storyboard, resolved, format, bag, captionPx = 
   storyboard.scenes.forEach((scene, si) => {
     const speech = resolved.scenes[si]?.speech ?? null;
     let duration;
+    let overrun = false;
     if (speech != null) {
-      duration = round3(Math.max(
-        pacing.leadIn + speech + pacing.hold,
-        pacing.minNarrationDuration || 0,
-      ));
+      const natural = pacing.leadIn + speech + pacing.hold;
+      const target = Number(scene.targetDuration) > 0 ? Number(scene.targetDuration) : null;
+      if (target != null) {
+        // targetDuration：画面按这个长度设计。语音放得下就用它（尾部自然留白），
+        // 放不下必须报错——否则不是切掉语音，就是整条时间轴后移，画面按绝对秒写会静默错位。
+        duration = round3(target);
+        const overflow = round3(natural - target);
+        if (overflow > 1e-6) {
+          // 标记出来：cue / 音频越界都是这一条的派生结果，不该再重复报三遍。
+          overrun = true;
+          bag.error('NARRATION_OVER_TARGET', `scenes[${si}]`,
+            `旁白比 targetDuration 长 ${overflow}s（语音 ${round3(pacing.leadIn + speech + pacing.hold)}s > 目标 ${target}s）：删掉约 ${Math.ceil(overflow * 4)} 字，或把 targetDuration 调到 ${round3(natural)}`);
+        }
+      } else {
+        duration = round3(Math.max(
+          natural,
+          pacing.minNarrationDuration || 0,
+        ));
+      }
     } else {
       duration = round3(scene.duration);
     }
@@ -221,6 +237,7 @@ export function planStoryboard({ storyboard, resolved, format, bag, captionPx = 
       index: si,
       start: round3(cursor),
       duration,
+      overrun,
       speech,
       speechStart,
       cues,

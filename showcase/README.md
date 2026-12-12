@@ -29,22 +29,22 @@ showcase/<example>/
 └── storyboard.json
 ```
 
-目录名统一用连字符（`break-news`、`flash-cut`），不要用下划线。然后在 `index.html` 的 `works` 数组中增加一项：
+目录名统一用连字符（如 `break-news`、`my-film`），不要用下划线。然后在 `index.html` 的 `works` 数组中增加一项。新的自由 code 作品使用 `general`；固定模板作品使用对应的 params recipe：
 
 ```js
 {
   title: '示例标题',
-  recipe: 'paper-chronicle',
+  recipe: 'general',
   duration: '00:45',
-  description: '一句话说明画面与配方特点。',
-  video: 'paper-chronicle/video.mp4',
-  poster: 'paper-chronicle/qa-sheet.png',
-  storyboard: 'paper-chronicle/storyboard.json',
+  description: '一句话说明画面与技术特点。',
+  video: 'my-film/video.mp4',
+  poster: 'my-film/qa-sheet.png',
+  storyboard: 'my-film/storyboard.json',
   orientation: 'landscape',
 }
 ```
 
-筛选按钮、示例数和配方数都由 `works` 自动生成；新配方只要在 `recipeLabels` 里补一个中文名即可。视频源文件保留在原目录，页面不会移动或重编码它们。
+筛选按钮、示例数和配方数都由 `works` 自动生成；新增当前 recipe ID 时在 `recipeLabels` 里补一个中文名。早期 showcase 条目可以保留其制作时的历史 recipe 字段和 storyboard，作为可选历史示例，不代表这些旧 ID 仍在当前货架中。视频源文件保留在原目录，页面不会移动或重编码它们。
 
 建议：
 

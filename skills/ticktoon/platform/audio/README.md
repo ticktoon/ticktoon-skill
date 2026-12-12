@@ -1,69 +1,23 @@
 # 生成式音频
 
-`platform/audio` 把 Ticktoon 的时间轴转成乐谱与音效 plan，在 Node 构建期合成 WAV。没有输入音频素材，也不经过 `assets/bgm` / `assets/sfx` manifest。
+`platform/audio` 将时间轴、旁白 cue 与场景音效事件转换为 PCM，并在 Node 构建期合成 WAV。零音频采样依赖；真实录制 SFX 由 `assets/sfx` 的另一条 `name` 事件链负责。
 
-## 模块
+## 结构
 
-- `upstream/bgm.mjs`：轻量配乐，四种风格，含章节与旁白 duck。
-- `upstream/music.mjs`：完整乐谱、画面重音、乐器层、音效、混音与检查。
-- `upstream/sound.mjs`：参数化材质音效、变体、声像、共享空间。
-- `upstream/scores/`：代码乐谱，不是音频素材。
-- `presets/`：recipe 共享的生成参数。`chronicle-*` 是纸上剧场的默认预设。
-- `index.mjs`：Ticktoon plan → 音频 plan → 缓存 WAV → composition events。
+- `upstream/music.mjs`：score 合成器、谱解析、混音与 voice duck。
+- `upstream/sound.mjs`：30 个音效配方、分层、变体、空间混响与环境底噪。
+- `upstream/bgm.mjs`：轻量算法 BGM。
+- `index.mjs`：Ticktoon plan → 音频事件；内联 `score / sounds` 入口、内容哈希缓存和总线限幅。
+- `presets/` 已移除；`chronicle`、`blackgold` 的完整谱与声音设计迁至 `examples/audio/`，只作数据范例。
 
-生成式音频代码在本仓库内实现；公开发布前需确认 `assets/` 中字体、BGM、SFX 的授权与署名。
+## 入口规则
 
-## recipe 配置
+- `generator: "score"`：必须显式提供 `audio.score.parts`，不回退 chronicle。
+- `generator: "bgm"`：必须显式提供 `audio.style`。
+- 没有 `generator` 但存在 `type` 生成事件：只渲染 effects 音轨，可独立使用。
+- 没有任何生成事件时返回 `null`，静态录音仍由 composition 的 `audio[]` 播放。
+- `sounds / space / ambience / vary / hit / rise / logo` 都是当前作品的显式数据；不按中文场景名猜 energy、hit 或结尾 Logo。
 
-完整配乐与音效：
+缓存 key 哈希完整 `audio` 配置与 plan，修改谱、音色或事件参数会生成新 WAV。渲染后由 `master()` 做软限幅；不引入 FFmpeg 或外部解码库。
 
-```json
-"audio": {
-  "generator": "score",
-  "scorePreset": "chronicle",
-  "soundPreset": "chronicle",
-  "bpm": 84,
-  "seed": "paper-chronicle",
-  "voiceRms": 0.07,
-  "duckDb": 8,
-  "gapDb": 11
-}
-```
-
-轻量配乐：
-
-```json
-"audio": {
-  "generator": "bgm",
-  "style": "history",
-  "soundPreset": "chronicle"
-}
-```
-
-`score` 模式输出一条已混好配乐和音效的 accompaniment；`bgm` 模式输出 music bed 与独立 effects 两轨。它们都已经包含人声 duck，**不能再次经过静态 BGM duck**。
-
-## 生成式音效事件
-
-正式 storyboard 使用 cue 相对时间：
-
-```json
-{
-  "type": "impact",
-  "cue": 3,
-  "offset": 1.5,
-  "gain": 1.4,
-  "keep": true
-}
-```
-
-emit 在 TTS 时长确定后换算为 `at = cues[cue].start + offset`。也可直接写绝对 `at`。可选参数：`gain / dur / dir / size / pan / keep`。
-
-`type` 是声音设计语义，不是 manifest 键；实际波形由当前 preset 和事件参数生成。ref-shot 的演示 cue 不进入编译期，因此 ref-shot 使用与演示时间轴一致的绝对 `at`。
-
-## 人声与缓存
-
-第一版使用固定 `voiceRms: 0.07`，不解码 TTS、不调用 FFmpeg。旁白行仍来自真实 planned cues。
-
-正式工程写到 `<工程>/out/audio/`；`write:false` 的 audit/分析构建统一写到根目录 `output/audio/`，不能写进 `recipes/<id>/`；lab 写到 `output/lab/audio/`。文件名由生成器、预设、plan 和适配器版本 hash 决定；描述未变化时直接复用。这些文件都是构建产物，不是素材库。
-
-混音分析作为 `nice / AUDIO_MIX` 诊断写入 report，不阻止构建。最终 LUFS 不在本模块内，仍属于导出后工序。
+Agent 使用说明见 `skills/ticktoon/references/audio.md`。

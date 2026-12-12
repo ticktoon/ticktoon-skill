@@ -28,6 +28,12 @@ function ttNamesOf(code) {
   return names;
 }
 
+/** 场景代码是否会用到 Three：写了 api.three( 或直接引用 THREE 就自动视为需要 needs:['three']。 */
+function usesThree(setup, code) {
+  const src = `${setup || ''}\n${code || ''}`;
+  return /\bapi\s*\.\s*three\s*\(/.test(src) || /\bTHREE\b/.test(src);
+}
+
 /** FNV-1a：把场景 id + 单元身份烘成一个稳定种子。 */
 export function hashSeed(...parts) {
   let h = 2166136261;
@@ -78,6 +84,9 @@ export function emitScene({ scene, recipe, format, catalog, kitIndex, kitDir, ca
     usedNames.add('text');
     for (const name of ttNamesOf(scene.code)) usedNames.add(name);
   }
+  if (scene.setup) {
+    for (const name of ttNamesOf(scene.setup)) usedNames.add(name);
+  }
   if (template?.drawSource) {
     for (const name of ttNamesOf(template.drawSource)) usedNames.add(name);
   }
@@ -119,6 +128,8 @@ export function emitScene({ scene, recipe, format, catalog, kitIndex, kitDir, ca
 
   const needs = new Set();
   if (template?.needs?.three) needs.add('three');
+  // 代码里用了 api.three()/THREE 就自动补 three，作者不必手写 needs：纯 2D 场景不加载。
+  if (!template && usesThree(scene.setup, scene.code)) needs.add('three');
   // image / video 是资源不是能力：引擎的 SceneCapability 只有 'three'，
   // 媒体一律走 resources 声明。
 
@@ -177,6 +188,13 @@ export function emitScene({ scene, recipe, format, catalog, kitIndex, kitDir, ca
     push(`const G0 = { ctx: null, W: ${W}, H: ${H}, fonts: FONTS, film: FILM, sizes: {}, t: 0, sceneT: 0, at: 0, abs: ${Number(scene.start)}, dur: ${Number(scene.duration)}, cues: api.cues,`);
     push(`  rect: { x: 0, y: 0, w: ${W}, h: ${H} }, rng: () => TT.rng(${hashSeed(scene.id, 'template')}) };`);
     push(`const P0 = ${JSON.stringify(paramsWithMedia)};`);
+  }
+
+  // ---- setup：位于外层函数作用域，进入场景时由引擎执行一次；draw 闭包可捕获其状态 ----
+  if (scene.setup) {
+    push(`const W = ${W};`);
+    push(`const H = ${H};`);
+    push(indent(scene.setup, ''));
   }
 
   // ---- draw ----

@@ -56,4 +56,4 @@ TT.board.stage(ctx, { W, H }, { screen: 'white', variant: 0, seed: 3 });
 TT.board.stageFrame(ctx, { W, H });
 ```
 
-场景先选舞台、再写内容；同一片子里所有场景应使用同一种舞台（转场那一拍除外，见 `references/transition.md`）。舞台没有独立样片：在 `scene.code` 里直接调 `TT.board.<舞台>(ctx, api)`，用 `tt stills` 或预览核对即可。
+使用现成舞台时先画底、再写内容。同一片子通常可保持统一的舞台质感，但这不是 general 的强制规则；也可以按场景改用其他背景。舞台没有独立样片：在 `scene.code` 里直接调 `TT.board.<舞台>(ctx, api)`，用预览或按需 `tt stills` 核对即可。

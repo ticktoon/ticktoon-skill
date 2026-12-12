@@ -34,4 +34,4 @@ out/media/web-assets-manifest.json
 
 Iconify SVG 会检查脚本、事件属性、foreignObject 和外部引用；只接受静态 SVG。Commons 只下载 PNG/JPEG/WebP 图片，不执行下载内容。单文件上限 12MB。
 
-素材只在准备阶段联网；渲染仍读取本地文件，保持确定性。paper-chronicle 仅预置 59 个约 97KB 的高频历史图标，完整图标库、头像库和其他特殊素材不进入 skill。
+素材只在准备阶段联网；渲染仍读取本地文件，保持确定性。skill 不预置完整图标库、头像库或其他特殊素材库；需要时按上述命令下载到用户工程，避免把大体量素材塞进可安装的 skill 包。

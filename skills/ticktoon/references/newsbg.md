@@ -28,18 +28,6 @@ TT.newsBg.paint(ctx, {
 - 网格间距 `120px`（按画幅缩放），`rgba(255,255,255,0.2)`，线宽 1。
 - 十条流动线长度 400–600、速度 80–380、角度 ±0.7、透明度 0.35–0.65、线宽 1.8；所有数值按 `min(W,H)/1080` 缩放。固定 seed 只固定起点与参数，位置由 `time` 驱动，传常量时画面静止。
 
-## 在 params 模板里复用
-
-recipe 的 `template.resources` 声明固定资源，emit 会把它们直接放进本场 `resources[]`。`news-broadcast` 的声明：
-
-```json
-"resources": [
-  { "type": "image", "name": "news-world-map", "src": "skill:assets/image/world-map.png" }
-]
-```
-
-`template.js` 里用 `g.api.img('news-world-map')` 查询，不需要作者在 storyboard 里再传路径。
-
 ## 在 `scene.code` 里复用
 
 code 场没有模板资源，资源必须在 storyboard 的 `scene.resources` 里声明：
@@ -60,4 +48,4 @@ TT.newsBg.paint(ctx, {
 });
 ```
 
-新增新闻 recipe 时优先复用这一个 kit，不要复制背景 draw.js。背景版式属于公共视觉资产；如果某个 recipe 确实需要另一套底，先按 `references/mark.md` 的扩展流程提出，并说明为什么不能通过现有参数满足。
+优先复用现有参数，不要在场景里复制一套新闻背景绘制实现。
