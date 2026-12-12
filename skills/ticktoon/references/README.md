@@ -7,11 +7,12 @@
 | 写或修改 storyboard | [storyboard.md](storyboard.md) |
 | 写 Canvas / Three、资源、随机与确定性逻辑 | [authoring-code.md](authoring-code.md) |
 | 使用相机、安全框、preimage | [geom.md](geom.md) |
+| 使用音效、录制素材、合成配乐或配置 `uses.audio` | [audio.md](audio.md) |
 | 使用字幕或配置 `uses.captions` | [captions.md](captions.md) |
 | 设计场间转场 | [transition.md](transition.md) |
 | 使用笔迹、标注、舞台、图表、进度或新闻背景 | [pen.md](pen.md)、[mark.md](mark.md)、[board.md](board.md)、[chart.md](chart.md)、[progress.md](progress.md)、[newsbg.md](newsbg.md) |
 | 检索实拍或在线图片 / 图标 | [pexels.md](pexels.md)、[web-assets.md](web-assets.md) |
-| 执行 QA、读取联系表或定点查看布局凭据 | [qa.md](qa.md) |
+| 定点查看布局凭据或做编译回归 | [qa.md](qa.md) |
 | 构建失败或画面问题排查 | [troubleshooting.md](troubleshooting.md) |
 | 预览、圈注、反馈改稿、TTS 与导出 | [iterate.md](iterate.md) |
 

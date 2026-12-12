@@ -141,7 +141,7 @@ export async function buildProject({ root, dir, file = null, tts = null, write =
   let generatedAudio = null;
   try {
     generatedAudio = await generateProjectAudio({
-      recipe: effectiveRecipe, planned, emitted, resolved,
+      recipe: effectiveRecipe, planned, emitted: audioScenes, resolved,
       audioDir: audioDir || (write ? path.join(outDir, 'audio') : path.join(root, 'output', 'audio')),
     });
     for (const msg of generatedAudio?.info?.warnings || []) {

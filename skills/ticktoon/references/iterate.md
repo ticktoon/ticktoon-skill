@@ -3,7 +3,7 @@
 ## 改稿闭环
 
 1. 用户反馈后只改 storyboard，不手改 `out/`。
-2. 重新 `build`；code 配方按 [qa.md](qa.md) 复查，params 配方直接 preview。
+2. 重新 `build` 后直接 preview，由人在预览器里审片；不跑抽帧检查，也不靠读图自动判断好坏。定点排障见 [qa.md](qa.md)。
 3. `preview` 会复用全局服务、切换工程并刷新 composition；需要时可传 `--json` 获取 url / pid / composition。
 4. 预览页右上角可下载当前 composition 的原始 UTF-8 JSON，用于分析或交付。
 

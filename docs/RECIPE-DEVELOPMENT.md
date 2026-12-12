@@ -155,7 +155,7 @@ recipes/<id>/
 
 ### 4.5 audio
 
-`audio` 是可选的声音默认值。静态 BGM 常用字段如下；生成式配乐还可使用校验器支持的 `generator / scorePreset / soundPreset / style / bpm / offset / seed / voiceRms / duckDb / gapDb / level` 等字段。
+`audio` 是可选的声音配置。静态 BGM 常用 `mood / volume / fadeIn / fadeOut / duck`；生成式配乐使用 `generator / score / bpm / offset / seed / voiceRms / duckDb / gapDb / level`，音效设计可直接内联 `sounds / space / ambience / vary / hit / rise / logo`。不存在 `scorePreset / soundPreset` 运行时入口；完整写法见 `skills/ticktoon/references/audio.md` 与 `skills/ticktoon/examples/audio/`。
 
 | 字段 | 说明 |
 |---|---|

@@ -14,10 +14,10 @@
 | 旁白比目标时长长 | `NARRATION_OVER_TARGET` | 按提示删字，或把 `targetDuration` 调到语音需要的长度并同步调整画面 |
 | 旁白场写了 targetDuration 但没有 narration | `SCENE_TARGET_NO_NARRATION` | 静默场直接写 `duration` |
 | storyboard JSON 语法错 | `PROJECT_BAD_JSON` | 修 JSON 后重新 build |
-| 画面没有可见墨迹 | `tt qa` 的 `QA_INK_EMPTY` | 检查颜色 alpha、字体加载、路径和实际绘制位置 |
-| 文字越界、互压或压住字幕 | 联系表；已确认具体缺陷时再用 `tt probe` / `tt stills` | 用 `TT.text.bbox()`、实际字幕框或 `TT.geom.preimage` 回算位置 |
+| 画面没有可见墨迹 | 在 Preview Studio 审片时看到空画面 | 检查颜色 alpha、字体加载、路径和实际绘制位置 |
+| 文字越界、互压或压住字幕 | 在 Preview Studio 审片看到；已确认具体缺陷时再用 `tt probe` / `tt stills` | 用 `TT.text.bbox()`、实际字幕框或 `TT.geom.preimage` 回算位置 |
 | 两次编译指纹不同 | `tt det --twice` | 检查是否引入非确定性；带 `--tts` 的首次构建不作为严格同输入比较 |
 
-`tt qa` 是 code 配方的常规画面检查；`tt probe` / `tt stills` 只用于用户指定时刻或定点排障，不要反复用它们代替完整预览。`tt det --twice` 用于导出前检查或编译回归，不是每次改稿都必须执行的视觉检查。
+画面由人在 Preview Studio 审片，不做抽帧联系表、不靠读图自动改片。`tt probe` / `tt stills` 只用于用户指定时刻或定点排障。`tt det --twice` 用于导出前检查或编译回归，不是每次改稿都必须执行。
 
-`det` 比较规范化 composition 的指纹，不保证像素或 MP4 字节一致。完整 QA 流程见 [qa.md](qa.md)。
+`det` 比较规范化 composition 的指纹，不保证像素或 MP4 字节一致。定点排障与编译回归见 [qa.md](qa.md)。

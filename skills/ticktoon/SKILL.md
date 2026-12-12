@@ -30,13 +30,13 @@ node "$SKILL_DIR/platform/cli.mjs" recipe show <id>
 
 ## 2. 分镜先定空间与渲染路径
 
-构思镜头时，默认先评估 Three / GPU 能否更好地承载主视觉，不要只把 Three 当成特殊粒子工具。优秀的空间感通常来自纵深、相机运动、光影、材质和元素在三维中的连续变化，而不只是立体模型。
+每个镜头都走同一条 canvas 编排：`scene.code` 按 `api.t` 计算并绘制每一帧。Three 不是另一套渲染系统，而是 setup 阶段准备的一个图层资源——在 `scene.setup` 里建一次 layer、放好几何体和材质，`scene.code` 里照常编排，用 `layer.draw(ctx)` 把这一层插进 canvas 绘制流，前后继续用 `ctx` 画文字和标注。它比完整 Three 网页简单得多：没有场景图管理，也没有独立渲染循环，驱动主线始终是 canvas 的 `f(t)`。
 
-- **Three / GPU**：空间帧墙、粒子云、代码雨 / 星光、三维主体、透视、穿梭和大规模独立运动元素。
-- **Canvas 2D**：标题、字幕、图表、少量线条与覆盖层；纯信息图或固定排版可以全部使用 Canvas。
-- **混合使用**：Three 负责空间主视觉，Canvas 负责文字和平面信息，二者可以放在同一场景。
+- **何时加 3D 层**：需要纵深、相机运动、空间尺度、粒子云 / 星光 / 代码雨、大规模独立元素时，加一层 Three。
+- **何时只用 Canvas**：标题、字幕、图表、少量线条、固定排版，直接用 `ctx` 画。
+- **融合是常态**：空间感交给 3D 层，文字与标注交给 canvas；同一场里 `layer.draw(ctx)` 前画底、后画字，各取所长。
 
-这不是要求所有镜头都 3D 化，而是不要因为熟悉 Canvas 就跳过空间方案评估；最终仍由题材和表达目标决定。
+不要因为熟悉 `ctx` 就跳过 3D 层评估；最终由题材和表达目标决定。
 
 ## 3. 写 storyboard 前先定场间衔接
 
@@ -69,10 +69,7 @@ node "$SKILL_DIR/platform/cli.mjs" new <dir> --recipe <id>
 # 编辑 <dir>/storyboard.json 后构建
 node "$SKILL_DIR/platform/cli.mjs" build --dir <dir>
 
-# 仅 code 配方：轻量渲染检查并生成联系表
-node "$SKILL_DIR/platform/cli.mjs" qa --dir <dir>
-
-# 打开或复用 Preview Studio
+# 打开或复用 Preview Studio，由人在预览器里审片
 node "$SKILL_DIR/platform/cli.mjs" preview --dir <dir> --port 5123
 ```
 
@@ -80,14 +77,16 @@ node "$SKILL_DIR/platform/cli.mjs" preview --dir <dir> --port 5123
 - 写 storyboard 前读 [storyboard.md](references/storyboard.md)；写 Canvas / Three 时读 [authoring-code.md](references/authoring-code.md)。
 - params recipe 的字段和固定视觉约定读它自己的 `recipe.md` 与 skeleton，不要预读其他 recipe。
 - 使用字幕、笔迹、标注、图表、素材等能力时，只读 [references/README.md](references/README.md) 中对应的一篇。
-- code 配方在 `qa` 的 `must=0` 且联系表无明显问题后直接预览；params 配方使用固定模板，build 后直接预览，不跑 QA。
-- 不要为反复确认构图、稳定帧或入场透明度追加 `stills` / `probe`。它们只用于用户指定时刻或已确认缺陷的定点排障。
+- build 后直接开预览，画面由人在 Preview Studio 里审片；不做抽帧联系表，也不靠读图自动改片。`stills` / `probe` 只用于用户指定时刻或已确认缺陷的定点排障，不要为反复确认构图、稳定帧或入场透明度追加。
 
-默认交付终点是 Preview Studio。用户明确要求导出 MP4 时直接导出当前 composition，不要求再次点击预览确认，也不在导出阶段重新 build、TTS 或 det。导出前检查见 [qa.md](references/qa.md)。
+默认交付终点是 Preview Studio，由人审片。用户明确要求导出 MP4 时直接导出当前 composition，不要求再次点击预览确认，也不在导出阶段重新 build、TTS 或 det。定点排障与编译回归见 [qa.md](references/qa.md)。
 
 ## 5. 旁白、字幕与声音
 
 - `narration` 与 `duration` 互斥；有旁白时使用原生 TTS 和 cue。
+- 旁白不写函数名、表达式、括号和运算符：TTS 会把 `tick(t)` 读成 "tick" 加字母 "t"（括号丢失、两词断开），中文句中很突兀。这类符号交给画面写，旁白只说它是什么。
+- 旁白只讲画面讲不了的：信息、因果、反直觉的点。画面已经演出来的（格子、拨轴、倒放、效果名）不要念——念了等于配音念字幕，还会把节奏拖成"等旁白"。
+- 旁白短于画面是常态，留白由画面事件和 `scene.sfx` 承担，不要为了填时间加旁白。反过来，既没有画面动作也没有声音的静段才是空场——补的是画面或音效。音效优先用合成 `type`（不用文件），原因见 [storyboard.md](references/storyboard.md)。
 - 旁白场需要锁定画面节奏时写 `targetDuration`：语音短则尾部留白，长则按 `NARRATION_OVER_TARGET` 的提示删字或调整目标时长。不要补静音、拉伸语音或手工对齐音轨。
 - 有 `narration` 时不要在 `scene.code` 里自绘字幕；字幕 kit 负责逐字时间、字体、位置和安全区。
 - BGM、SFX、duck 与旁白混音走编译链。不要外挂旁白、手工混音或做响度母带；成片偏轻时更换 TTS 音色 / 供应商。

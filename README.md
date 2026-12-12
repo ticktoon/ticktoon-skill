@@ -39,13 +39,13 @@ The runtime has one default code recipe, `general`, plus three fixed-template pa
 
 Also included:
 
-- **Freeform Canvas / Three with optional setup** — initialize persistent objects once in `scene.setup`, draw every frame in `scene.code`, and declare `"needs": ["three"]` for 3D.
+- **Freeform Canvas / Three with optional setup** — initialize persistent objects once in `scene.setup`, draw every frame in `scene.code`; the compiler adds `"needs": ["three"]` automatically when a scene calls `api.three()`, so there is nothing to declare by hand.
 - **Optional injected kit** — `TT.text`, `TT.pen`, `TT.mark`, `TT.board`, `TT.geom`, `TT.chart`, `TT.newsBg`, `TT.chronicle`, `TT.anatomy`, and more. The compiler injects only the members each scene uses; transition boundaries separately receive `TT.transition` in a generated dual-frame scene.
 - **Optional captions: 6 styles + `none`** — plain, perchar, karaoke, collage, vertical, tornpaper, with per-character timing and subject avoidance.
 - **Narration and sound** — TTS is selected internally: Volc when its credentials are complete, otherwise zero-key Edge TTS; optional BGM/SFX support fades, voice ducking, and per-film `uses.audio` overrides.
 - **Stock footage** — Pexels search, download, attribution, and caching. Missing keys or failed downloads stop explicitly; local videos need no Pexels key.
 - **Preview and review** — read-only preview, stills, and probe receipts; per-frame pen annotations in the preview page, with each batch handed to the agent for interpretation and revision. Rebuild and preview again for the next round.
-- **Quality gates** — `tt qa` performs only two light must-checks, `RENDER_PAGE_ERROR` and `QA_INK_EMPTY`, and produces a 12-cell contact sheet; `tt det` checks compile determinism. QA applies only to `code` recipes; fixed `params` templates skip frame sampling and go straight to preview.
+- **Human review, optional diagnostics** — picture quality is judged by the human in Preview Studio; the creation flow does not sample contact sheets or auto-revise from image reading. `tt stills` / `tt probe` are on-demand diagnostics; `tt det` checks compile determinism. `tt qa` (render error gate + 12-cell sheet) remains available as an opt-in tool but is not part of the default flow.
 - **Direct MP4** — H.264 + AAC through WebCodecs and Mediabunny; no external FFmpeg executable.
 - **Formats** — 1920×1080@30 and 1080×1920@30.
 
@@ -147,12 +147,12 @@ Scenes declare external assets through `scene.resources`, with four `type` value
 | `image` | `new Image()` | `api.img(name)` | direct src | Images and SVG (SVG is rasterized for drawing) |
 | `video` | browser video | `api.video(name)` | direct src | Optional `start` seconds offset |
 | `font` | `FontFace` | `fontKey` in `TT.text` | **manifest key**, src filled at compile time | Built-in assets in `assets/fonts/manifest.json` |
-| `data` | `fetch → text()` | `api.data(name)` | direct src | General file container: JSON / text / CSV / … |
+| `data` | `fetch → bytes` | `api.data(name)` | direct src | Raw `Uint8Array`: JSON / CSV / GLB / HDR / … |
 
 Key boundaries:
 
 - **Manifest serves built-in assets only** (font / bgm / sfx). They are referenced by stable semantic keys so swapping a file never changes the storyboard. `image` / `video` / `data` are per-film temporary assets: write the src path directly (e.g. `skill:assets/data/foo.json`); they do not go into a manifest.
-- **The engine does not parse `data`**: it reads the file verbatim as a string and caches it by src. Format meaning belongs to `scene.setup` / `scene.code` / kit (e.g. `JSON.parse(api.data(name))` — parse once in `scene.setup` and capture it rather than parsing every frame). Large assets (interpolation data, chart data, config, captions, LUTs) should therefore live in data files, not in `scene.code` or `scene.setup`, each of which has a 50,000-character cap.
+- **The engine does not parse `data`**: it reads the file as raw bytes (`Uint8Array`) and caches it by src. Decoding and format meaning belong to `scene` top-level code / kit (`new TextDecoder().decode(api.data(name))` for text, then `JSON.parse`; a GLB or HDR gets its own parser — decode once and capture it rather than redoing it every frame). Large assets (interpolation data, chart data, config, captions, LUTs) should therefore live in data files, not in `scene.code` or `scene.setup`, each of which has a 50,000-character cap.
 - Only reference resources declared in the current scene via `api.img` / `api.video` / `api.data`; undeclared references raise `CODE_RESOURCE_MISSING` at compile time.
 
 Compilation is deterministic: the same storyboard and inputs produce the same `composition.json`, which `tt det` verifies. Progressive disclosure is part of the design too: `SKILL.md` only routes; the agent reads the storyboard contract and, for params recipes, the relevant template documentation. Consult `references/` one page at a time, as needed.

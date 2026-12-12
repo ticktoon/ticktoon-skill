@@ -30,8 +30,9 @@ const CAPTION_STYLE_KEYS = new Set([
 ]);
 const AUDIO_KEYS = new Set([
   'mood', 'volume', 'fadeIn', 'fadeOut', 'duck',
-  'generator', 'scorePreset', 'soundPreset', 'style', 'bpm', 'offset', 'seed',
+  'generator', 'style', 'bpm', 'offset', 'seed',
   'voiceRms', 'duckDb', 'gapDb', 'level',
+  'score', 'sounds', 'space', 'ambience', 'vary', 'hit', 'rise', 'logo',
 ]);
 const DUCK_KEYS = new Set(['level', 'edge']);
 const RESOURCE_TYPES = new Set(['image', 'video', 'font']);
@@ -256,10 +257,18 @@ export function validateAudio(audio, fail) {
   if (audio.generator !== undefined && !['score', 'bgm'].includes(audio.generator)) {
     fail('RECIPE_AUDIO_GENERATOR_INVALID', 'audio.generator', 'generator 只能是 score / bgm');
   }
-  for (const key of ['scorePreset', 'soundPreset', 'style', 'seed']) {
+  for (const key of ['style', 'seed']) {
     if (audio[key] !== undefined && (typeof audio[key] !== 'string' || !audio[key].trim())) {
-      fail('RECIPE_AUDIO_PRESET_INVALID', `audio.${key}`, `${key} 必须是非空字符串`);
+      fail('RECIPE_AUDIO_STYLE_INVALID', `audio.${key}`, `${key} 必须是非空字符串`);
     }
+  }
+  for (const key of ['score', 'sounds', 'space', 'ambience']) {
+    if (audio[key] !== undefined && !isPlainObject(audio[key])) {
+      fail('RECIPE_AUDIO_DATA_INVALID', `audio.${key}`, `${key} 必须是对象`);
+    }
+  }
+  if (audio.vary !== undefined && !(isFiniteNumber(audio.vary) && audio.vary >= 0)) {
+    fail('RECIPE_AUDIO_DATA_INVALID', 'audio.vary', 'vary 必须是非负数');
   }
   for (const key of ['bpm', 'voiceRms', 'duckDb', 'gapDb', 'level', 'offset']) {
     if (audio[key] !== undefined && !(isFiniteNumber(audio[key]) && audio[key] >= 0)) {

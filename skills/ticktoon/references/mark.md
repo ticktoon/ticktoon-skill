@@ -62,4 +62,4 @@ TT.mark.divider(ctx, { at: [540, 1000], length: 720, orient: 'h', color: acc, wi
 - **云朵扇贝**：`box.shape:'cloud'` 的扇贝幅度是内部质感，不暴露强度参数；只调 `radius`、`width` 和位置。
 - **线宽服务于本片层级**：按画面尺度和主次关系设置 `width`，标注通常使用比主轮廓更细的线宽。
 - **确定性**：不要在参数里放 `Math.random()`（静态扫描会拦），要变化用 `seed`。
-- **墨迹框**：mark 的框自动并入场景 bbox，供 `tt probe` 和 12 格联系表定位；画出安全框不再自动判 must。
+- **墨迹框**：mark 的框自动并入场景 bbox，供 `tt probe` 定点排障定位；画出安全框不再自动判 must。

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { renderPlan } from '../../platform/audio/upstream/music.mjs';
 import { compose } from '../../platform/audio/upstream/bgm.mjs';
-import score from '../../platform/audio/presets/chronicle-score.mjs';
-import sound from '../../platform/audio/presets/chronicle-sound.mjs';
+import score from '../../examples/audio/chronicle/score.mjs';
+import sound from '../../examples/audio/chronicle/sound.mjs';
 
 const hash = (array) => createHash('sha256').update(Buffer.from(array.buffer)).digest('hex');
 const plan = {

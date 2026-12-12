@@ -238,7 +238,7 @@ function normalizeSceneSfx(raw, bag, at, catalog) {
       return;
     }
     if (cue.type !== undefined) {
-      const allowed = ['type', 'at', 'cue', 'offset', 'gain', 'dur', 'dir', 'size', 'pan', 'keep'];
+      const allowed = ['type', 'at', 'cue', 'offset', 'gain', 'dur', 'dir', 'size', 'pan', 'keep', 'params', 'cut'];
       for (const key of Object.keys(cue)) {
         if (!allowed.includes(key)) bag.error('SCENE_SFX_EVENT_UNKNOWN_KEY', `${path}.${key}`, `生成音效不认识键 "${key}"`);
       }
@@ -260,6 +260,12 @@ function normalizeSceneSfx(raw, bag, at, catalog) {
       if (cue.gain !== undefined && !(Number.isFinite(Number(cue.gain)) && Number(cue.gain) >= 0 && Number(cue.gain) <= 3)) {
         bag.error('SCENE_SFX_VOLUME', `${path}.gain`, 'gain 必须在 0–3 之间');
       }
+      if (cue.params !== undefined && !isPlainObject(cue.params)) {
+        bag.error('SCENE_SFX_PARAMS', `${path}.params`, 'params 必须是合成参数对象');
+      }
+      if (cue.cut !== undefined && typeof cue.cut !== 'boolean') {
+        bag.error('SCENE_SFX_FLAG', `${path}.cut`, 'cut 必须是布尔值');
+      }
       out.push({
         type: String(cue.type).trim(),
         ...(cue.at !== undefined ? { at: Number(cue.at) } : {}),
@@ -271,6 +277,8 @@ function normalizeSceneSfx(raw, bag, at, catalog) {
         ...(cue.size !== undefined ? { size: Number(cue.size) } : {}),
         ...(cue.pan !== undefined ? { pan: Number(cue.pan) } : {}),
         ...(cue.keep !== undefined ? { keep: Boolean(cue.keep) } : {}),
+        ...(cue.params !== undefined ? { params: cue.params } : {}),
+        ...(cue.cut !== undefined ? { cut: cue.cut } : {}),
       });
       return;
     }

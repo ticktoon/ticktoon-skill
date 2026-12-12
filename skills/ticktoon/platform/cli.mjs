@@ -879,7 +879,9 @@ function cmdExport() {
     console.error(`✗ 找不到 ${compositionFile}；先确认当前工程已完成 build`);
     process.exit(1);
   }
-  const outFile = path.resolve(flagValue('output', flagValue('o', path.join(projectDir, 'video.mp4'))));
+  const shortOutputIndex = rest.indexOf('-o');
+  const shortOutput = shortOutputIndex >= 0 && rest[shortOutputIndex + 1] && !rest[shortOutputIndex + 1].startsWith('-') ? rest[shortOutputIndex + 1] : null;
+  const outFile = path.resolve(shortOutput || flagValue('output', flagValue('o', path.join(projectDir, 'video.mp4'))));
   const args = [path.join(ROOT, 'scripts', 'render.mjs'), compositionFile, '-o', outFile];
   for (const name of ['render-scale', 'quantizer', 'bitrate', 'codec']) {
     const value = flagValue(name);

@@ -65,7 +65,10 @@ export function assemble({ scenes, audioScenes = scenes, resolved, generatedAudi
   // 单事件 + 静态电平在"全程有旁白"的片子里是对的；一旦有纯画面场，
   // 那几秒的 BGM 也被压着就浪费了。分段让 BGM 在呼吸处抬起来。
   // 相邻段各留 edge 的淡入淡出，交叉处电平相加 ≈ 目标值，不会爆。
-  if (resolved.bgm && !generatedAudio) {
+  // 生成式音轨只有在它自己带配乐（score/bgm mode → bgm 轨）时才顶掉静态 BGM；
+  // 纯音效轨（sfx mode）不含配乐，应允许 mood-BGM 与音效、旁白三轨共存。
+  const generatedHasBgm = generatedAudio?.events?.some((e) => e.role === 'bgm');
+  if (resolved.bgm && !generatedHasBgm) {
     const duck = resolved.bgm.duck;
     const narrations = events.filter((event) => event.role === 'narration');
     const canDuck = duck && narrations.length > 0;

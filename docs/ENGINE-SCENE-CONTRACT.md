@@ -10,7 +10,7 @@
 - `api.W` / `api.H`：逻辑画幅。
 - `api.cues`：场景相对时间的只读 cues，每项含 `chars: [{ text, start, end }]`。
 - `api.seed` / `api.rng()`：确定性种子与 RNG 函数；`const rand = api.rng()` 后用 `rand()`。
-- `api.img(name)` / `api.data(name)`：读取本场已预载图片或 data 原文。
+- `api.img(name)` / `api.data(name)`：读取本场已预载图片或 data 原始字节（`Uint8Array`）。
 - `api.video(name)`：只能在逐帧 draw 中读取；宿主尚未发布当前帧时返回 `null`。
 
 禁止墙钟、`Math.random()`、异步绘制、帧间可变历史和 Canvas 像素回读。

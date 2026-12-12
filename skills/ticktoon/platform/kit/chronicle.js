@@ -7,11 +7,18 @@
   const COLORS = { red: RED, deep: '#7A1E14', green: '#486B54', blue: '#486581', ochre: '#B78635', black: INK };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const dataCache = globalThis.__ttChronicleDataCache ||= new Map();
+  const textCache = globalThis.__ttChronicleTextCache ||= new WeakMap();
+  /** Accepts api.data() bytes, a JSON string, or an already-parsed object; decodes once. */
   function readData(source) {
-    if (source && typeof source === 'object') return source;
-    if (typeof source !== 'string' || !source.trim()) throw new Error('TT.chronicle 需要 data 资源文本');
-    let data = dataCache.get(source);
-    if (!data) { data = JSON.parse(source); dataCache.set(source, data); }
+    let text = source;
+    if (source instanceof Uint8Array) {
+      text = textCache.get(source);
+      if (text === undefined) { text = new TextDecoder().decode(source); textCache.set(source, text); }
+    }
+    if (text && typeof text === 'object') return text;
+    if (typeof text !== 'string' || !text.trim()) throw new Error('TT.chronicle 需要 data 资源内容');
+    let data = dataCache.get(text);
+    if (!data) { data = JSON.parse(text); dataCache.set(text, data); }
     return data;
   }
   const lerp = (a, b, t) => a + (b - a) * t;

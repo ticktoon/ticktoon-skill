@@ -39,13 +39,13 @@ LLM 只写一份 `storyboard.json`。平台把它编译成 protocol v1.0 `compos
 
 除此之外：
 
-- **自由 Canvas / Three 与可选 setup**——在 `scene.setup` 中一次初始化持久对象，在 `scene.code` 中逐帧绘制；3D 场景显式声明 `"needs": ["three"]`。
+- **自由 Canvas / Three 与可选 setup**——在 `scene.setup` 中一次初始化持久对象，在 `scene.code` 中逐帧绘制；场景调用 `api.three()` 时编译器会自动补上 `"needs": ["three"]`，无需手写声明。
 - **可选 kit**——`TT.text`、`TT.pen`、`TT.mark`、`TT.board`、`TT.geom`、`TT.chart`、`TT.newsBg`、`TT.chronicle`、`TT.anatomy` 等；编译器只注入场景实际用到的成员，转场边界另注入 `TT.transition` 生成双帧合成场。
 - **可选字幕：6 种样式 + `none`**——plain、perchar、karaoke、collage、vertical、tornpaper，支持逐字时间与主体避让。
 - **旁白与声音**——TTS 内部自动选择：火山凭证齐备时用 Volc，否则零密钥 Edge；BGM/SFX 可选，支持淡入淡出、人声闪避和单片 `uses.audio` 覆盖。
 - **实拍素材**——Pexels 检索、下载、署名与缓存；无 key 或失败直接报错，本地视频不需要 key。
 - **预览与审片**——只读预览、静帧、probe 凭据；预览页可逐帧画笔圈注，发送后立即把批次交给 Agent 解读修改；重编译后重新预览，开始下一轮。
-- **质量门禁**——`tt qa` 只做轻门禁：`RENDER_PAGE_ERROR` 与 `QA_INK_EMPTY` 两项 must 检查，并输出 12 格联系表；`tt det` 检查编译确定性。QA 只用于 `code` 配方；固定 `params` 模板跳过抽帧，直接 preview。
+- **人审片，按需排障**——画面好坏由人在 Preview Studio 审片判断，创作流程不抽帧联系表、不靠读图自动改片。`tt stills` / `tt probe` 是按需定点排障，`tt det` 检查编译确定性。`tt qa`（渲染错误门禁 + 12 格联系表）保留为可选工具，但不在默认创作流程中。
 - **直接出 MP4**——通过 WebCodecs 与 Mediabunny 输出 H.264 + AAC，不调用外部 FFmpeg 可执行文件。
 - **画幅**——1920×1080@30 与 1080×1920@30。
 
@@ -147,12 +147,12 @@ ticktoon tick(t)                 同一条同步渲染路径
 | `image` | `new Image()`    | `api.img(name)`        | 直接写 src                    | 图片与 SVG（SVG 栅格化后当图用）       |
 | `video` | 浏览器视频       | `api.video(name)`      | 直接写 src                    | 可取 `start` 秒偏移                    |
 | `font`  | `FontFace`       | `TT.text` 的 `fontKey` | **manifest 键**，编译期补 src | 内置资产，`assets/fonts/manifest.json` |
-| `data`  | `fetch → text()` | `api.data(name)`       | 直接写 src                    | 通用文件容器：JSON / 文本 / CSV 等     |
+| `data`  | `fetch → bytes`  | `api.data(name)`       | 直接写 src                    | 原始字节 `Uint8Array`：JSON / CSV / GLB / HDR 等 |
 
 关键边界：
 
 - **manifest 只服务内置资产**（font / bgm / sfx），它们用稳定语义键引用，换文件不改 storyboard。image / video / data 是某部片子的临时素材，src 直接写路径（如 `skill:assets/data/foo.json`），不进 manifest。
-- **引擎不解析 `data`**：只把文件原样读成字符串并按 src 缓存。格式含义由上层 `scene.setup` / `scene.code` / kit 决定（例如 `JSON.parse(api.data(name))`，建议在 `scene.setup` 解析一次并由 draw 捕获，别每帧解析）。因此大素材（插值数据、图表数据、配置、字幕、LUT）应外置成 data 文件，不要塞进 `scene.code` 或 `scene.setup`——两者各有 50000 字符上限。
+- **引擎不解析 `data`**：只把文件读成原始字节（`Uint8Array`）并按 src 缓存。解码与格式含义由场景顶层代码 / kit 决定（文本先 `new TextDecoder().decode(api.data(name))` 再 `JSON.parse`；GLB、HDR 自己写解析，解析一次并在 draw 里捕获，别每帧重做）。因此大素材（插值数据、图表数据、配置、字幕、LUT）应外置成 data 文件，不要塞进 `scene.code` 或 `scene.setup`——两者各有 50000 字符上限。
 - 只调用 `api.img` / `api.video` / `api.data` 引用本场声明过的资源；未声明会在编译期报 `CODE_RESOURCE_MISSING`。
 
 编译是确定性的：同一份 storyboard 与相同输入产出同一份 `composition.json`，由 `tt det` 验证。渐进式披露也是设计的一部分：`SKILL.md` 只做路由，随后读 storyboard 契约；params 型再读对应模板文档。`references/` 按需一次读一篇。
