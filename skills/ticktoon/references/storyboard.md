@@ -60,8 +60,8 @@
 `scene.resources` 共四种 `type`：`font` / `image` / `video` / `data`，只属于 code 场。
 
 - **font** 写 manifest 键：`{ "type": "font", "name": "sans-400" }`。`src` 由编译期补齐，手写 `src` 会报错；键从 `assets/fonts/manifest.json` 选，`desc` 是选型依据。本场用到 `TT.text` 却没声明任何 font 资源会报 `SCENE_FONTS_MISSING`。
-- `image` / `video` / `data` 直接写 `src`（如 `skill:assets/data/foo.json`），不进 manifest。视频资源可另写非负 `start` 源内偏移。
-- **data 资源**是通用文件容器：`{ "type": "data", "name": "foo", "src": "skill:assets/data/foo.json" }`，用 `api.data(name)` 读取。引擎只把文件读成原始字节（`Uint8Array`）、按 src 缓存，不解析也不解码；文本自己 `new TextDecoder().decode(...)`，二进制（glb/hdr/ktx2）自己按格式解析。解析放在 `scene` 顶层做一次并缓存，不要每帧 parse。大素材应走 data 外置，不要塞进 `scene.code`。
+- `image` / `video` / `data` 直接写 `src`，不进 manifest。skill 自带素材写 `skill:assets/…`；本片自己的素材放进 composition 同级的 `media/`，写 `job:media/<file>`。视频资源可另写非负 `start` 源内偏移。
+- **data 资源**是通用文件容器：`{ "type": "data", "name": "vase", "src": "job:media/vase.glb" }`，文件放到 `out/media/`（素材输入位，不算生成物），用 `api.data(name)` 读取。引擎只把文件读成原始字节（`Uint8Array`）、按 src 缓存，不解析也不解码；文本自己 `new TextDecoder().decode(...)`，二进制（glb/hdr/ktx2）自己按格式解析。解析放在 `scene` 顶层做一次并缓存，不要每帧 parse。大素材应走 data 外置，不要塞进 `scene.code`。
 
 ## 顶层 uses
 

@@ -99,7 +99,7 @@ node "$SKILL_DIR/platform/cli.mjs" preview --dir <dir> --port 5123
 
 ## 7. 红线
 
-- 不手改 composition 或其他生成物。
+- 不手改 composition 或其他生成物。`out/media/` 是素材输入位，可以放本片的图片、视频、glb、hdr。
 - 不使用墙钟、`Math.random()`、异步绘制或依赖上一帧的可变历史；动画由时间、资源和固定 seed 决定。
 - 不引入 FFmpeg 抽帧、转码验证或响度后处理，不先导出 MP4 再截图检查。
 - 内容创作任务不临场修改 recipe、公共 kit、编译器或运行时；新增 recipe / kit 属于平台扩展，另行按仓库开发流程处理。

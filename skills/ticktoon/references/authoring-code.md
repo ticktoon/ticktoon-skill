@@ -94,6 +94,18 @@ ctx.fillText('f(t)', W * 0.5, H * 0.5);
 - `api.three()` 只能在 setup 中调用；一个场景可以有多个图层，各自有场景和相机。
 - `field.draw(ctx)` 之前的 Canvas 内容位于图层下方，之后的内容位于上方。
 - 图片可用 `new api.THREE.Texture(api.img('logo'))`。
+- `api.renderer` 是整片共享的 `WebGLRenderer`，只在用到 Three 时存在。色调映射、曝光、阴影这类全局设置在这里配，且要在建材质之前设好，否则阴影需要材质重建才生效：
+
+  ```js
+  const r = api.renderer;
+  if (r) {
+    r.toneMapping = api.THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = 1.0;
+    r.shadowMap.enabled = true;
+  }
+  ```
+
+  它是单例，改属性会作用到同一 composition 的所有图层和场景；逐帧改 `toneMappingExposure` 做明暗过渡是允许的。
 - 字符图集或离屏纹理用 `api.canvas(w, h)` 创建：`{ ctx, canvas, width, height, blit }`。`ctx` 已按逻辑坐标建立变换，`canvas` 是传给 `CanvasTexture` 的原生画布。
 - 几何体、材质、纹理和粒子分布不要每帧重建。大量独立字符或粒子可使用 `Points`、`InstancedMesh` 与图集 / shader，避免逐帧大量 Canvas `fillText`。
 
