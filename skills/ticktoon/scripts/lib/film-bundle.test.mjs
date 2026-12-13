@@ -188,3 +188,29 @@ test('产物落盘：code 与行号表同名可查', async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('异常沿 cause 链翻回源文件（引擎会把原始栈包进 cause）', async () => {
+  const { locateError } = await import('../../platform/compile/film-bundle.mjs');
+  const result = bundleFilm([
+    { path: 'layers/set.mjs', source: 'function drawSet() {}\n' },
+    { path: 'tick.mjs', source: 'drawSet();\n' },
+  ]);
+
+  const target = result.offsets.find((item) => item.file === 'layers/set.mjs');
+  const bodyLine = target.startLine;
+  const reported = bodyLine + 2;
+
+  const inner = new Error('boom');
+  inner.stack = ['Error: boom', `    at eval (eval at <anonymous> (file:///x.mjs:1:1), <anonymous>:${reported}:7)`, '    at x (file:///x.mjs:3:1)'].join('\n');
+  const wrapped = new Error('[ticktoon v3.0] Frame evaluation failed: boom');
+  wrapped.stack = ['Error: [ticktoon v3.0] ...', '    at asTicktoonError (file:///engine.js:27:12)'].join('\n');
+  wrapped.cause = inner;
+
+  assert.deepEqual(locateError(result.offsets, wrapped), {
+    file: 'layers/set.mjs',
+    line: 1,
+    reportedLine: reported,
+    causeDepth: 1,
+  });
+  assert.equal(locateError(result.offsets, new Error('no frames')), null);
+});

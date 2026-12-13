@@ -143,6 +143,29 @@ export function locate(offsets, bodyLine) {
   return { file: hit.file, line: local };
 }
 
+/**
+ * 从任意异常里翻出「哪一行、哪个文件」。
+ *
+ * 必须沿 `cause` 链找，不能只看栈顶：引擎把 tick 抛的错包成 `TicktoonError`
+ * （`asTicktoonError` 用 `{ cause }` 保留了原始错误），栈顶因此变成引擎自己的
+ * 那两帧，真正指向片子的那一帧在 `cause.stack` 里。
+ */
+export function locateError(offsets, error) {
+  let current = error;
+  for (let depth = 0; current && depth < 8; depth += 1) {
+    const hit = firstEvalFrame(current.stack);
+    if (hit) return { ...locateInStack(offsets, hit.line), reportedLine: hit.line, causeDepth: depth };
+    current = current.cause;
+  }
+  return null;
+}
+
+function firstEvalFrame(stack) {
+  const text = typeof stack === 'string' ? stack : '';
+  const match = /<anonymous>:(\d+):(\d+)/.exec(text);
+  return match ? { line: Number(match[1]), column: Number(match[2]) } : null;
+}
+
 function normalize(path) {
   return String(path || '')
     .replace(/\\/g, '/')

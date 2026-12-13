@@ -324,6 +324,8 @@ bake/
 
 **行号必须能翻回源文件。** `new Function` 报出的行号比函数体多 2 行（函数体第 1 行 → 报第 3 行），所以 `locateInStack` 先减 `BODY_LINE_OFFSET = 2` 再查表。拼接时删 `import` / `export` 用的是**等量空白 + 等量换行**替换，因此每个文件在产物里占的行数与源文件完全一致，`layers/set.mjs:3` 就是源文件的第 3 行。
 
+**翻译必须沿 `cause` 链走。** 引擎把 tick 抛出的异常包成 `TicktoonError`（`asTicktoonError` 用 `{ cause }` 保留了原始错误），栈顶因此是 `asTicktoonError` 与 `CodeFilm.tick` 两帧，真正指向片子的那一帧在 `cause.stack` 里。只看栈顶会得到「引擎报错、行号未知」。`locateError` 逐层下钻，实测能把 `(frame=1, t=0.033)` 这类报错精确翻回 `layers/actors.mjs:3`。
+
 **不做 sourcemap，也不加 `sourceURL`。** 它们比行号表多出的唯一能力是「在 DevTools 里显示原文件名并保持原列号」，而导出跑在无头浏览器里、错误从宿主传回终端，那里没有 Sources 面板；拼接产物既然已经落盘可读，人肉排查也不必再进 DevTools。
 
 **性能不是拆分与否的约束。** 实测（`BODY_LINE_OFFSET` 同环境）：`new Function` 编译 3000 行 71KB 用 0.48ms、10000 行 240KB 用 1.77ms，都是一次性；200 个图层写成单体比拆成 200 个独立 `new Function` **快 24%**（同一函数作用域共享 inline cache）；顶层从 0 个 `const` 增到 1200 个，每帧只多 0.5µs；3000 行 / 200 个内层函数的函数体，V8 照常优化——因为被拼进去的代码几乎都在 `function` 声明内部，编译成独立函数对象，不挤进入口函数的字节码。
