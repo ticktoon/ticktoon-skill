@@ -381,14 +381,14 @@ function pinExactEngine(dir) {
   const packageFile = path.join(dir, 'package.json');
   const pkg = JSON.parse(readFileSync(packageFile, 'utf8'));
   pkg.devDependencies ||= {};
-  pkg.devDependencies.ticktoon = '3.0.0';
+  pkg.devDependencies.ticktoon = '3.0.1';
   writeJson(packageFile, pkg);
 
   const lockFile = path.join(dir, 'package-lock.json');
   if (existsSync(lockFile)) {
     const lock = JSON.parse(readFileSync(lockFile, 'utf8'));
     if (lock.packages?.['']?.devDependencies) {
-      lock.packages[''].devDependencies.ticktoon = '3.0.0';
+      lock.packages[''].devDependencies.ticktoon = '3.0.1';
     }
     writeJson(lockFile, lock);
   }

@@ -17,7 +17,7 @@ The skill no longer maintains its own storyboard compiler, previewer, QA pipelin
 npx skills add ticktoon/ticktoon-skill
 ```
 
-Node.js 22+ and Chrome are required. The skill pins `ticktoon@3.0.0`, and generated projects lock to the same version.
+Node.js 22+ and Chrome are required. The skill pins `ticktoon@3.0.1`, and generated projects lock to the same version.
 
 ## Custom films (default)
 

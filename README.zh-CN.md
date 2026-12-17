@@ -17,7 +17,7 @@ Skill 不再维护自己的 storyboard 编译器、预览器、QA 或渲染管�
 npx skills add ticktoon/ticktoon-skill
 ```
 
-要求 Node.js 22+ 和 Chrome。Skill 固定使用 `ticktoon@3.0.0`；生成的项目也锁定该版本。
+要求 Node.js 22+ 和 Chrome。Skill 固定使用 `ticktoon@3.0.1`；生成的项目也锁定该版本。
 
 ## 普通影片（默认）
 

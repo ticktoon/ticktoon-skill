@@ -63,7 +63,7 @@ for (const name of deps) {
 try {
   const hostEntry = require.resolve('ticktoon/host');
   const pkg = JSON.parse(readFileSync(path.resolve(path.dirname(hostEntry), '../../package.json'), 'utf8'));
-  check('ticktoon-version', pkg.version.startsWith('3.'), pkg.version, `cd "${ROOT}" && npm install --save-exact ticktoon@3.0.0`);
+  check('ticktoon-version', pkg.version.startsWith('3.'), pkg.version, `cd "${ROOT}" && npm install --save-exact ticktoon@3.0.1`);
 } catch {
   // The dependency check already reports this.
 }
