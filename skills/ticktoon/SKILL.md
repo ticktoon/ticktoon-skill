@@ -62,6 +62,8 @@ npx ticktoon workbench
 npx ticktoon render --out out/film.mp4
 ```
 
+**导出后不要关闭工作台或浏览器，也不要执行 `npx ticktoon close`。** 工作台需要保留给用户播放、seek 和圈注；只有用户明确要求关闭或排查浏览器故障时才关闭。若工作台已经退出，再用 `npx ticktoon workbench` 恢复。
+
 ## 2. Params recipe
 
 查看当前货架：
