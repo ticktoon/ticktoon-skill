@@ -50,7 +50,8 @@ export function createTts({ provider, voice, outDir }) {
         : null;
       return {
         duration: result.durationSec ?? null,
-        // `job:` 由宿主重写成任务目录下的静态 URL，和 composition 放在同一个 out/ 里
+        file: outFile,
+        // `job:` 由旧编译链重写成任务目录下的静态 URL；3.0 生成器使用 file。
         src: `job:${path.relative(path.dirname(outDir), outFile).split(path.sep).join('/')}`,
         words,
       };

@@ -1,10 +1,6 @@
 {
-  "recipe": "news-broadcast",
-  "format": {
-    "w": 1080,
-    "h": 1920,
-    "fps": 30
-  },
+  "id": "news-broadcast",
+  "schemaVersion": 1,
   "meta": {
     "title": "突发新闻·云港市地下管廊甲烷泄漏"
   },

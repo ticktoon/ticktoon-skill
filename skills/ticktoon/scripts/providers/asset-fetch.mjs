@@ -1,11 +1,11 @@
 /**
- * 工程素材闭环：storyboard 查询 → provider 选片 → out/media 缓存 → src 回写。
+ * 工程素材闭环：recipeDoc 查询 → provider 选片 → out/media 缓存 → src 回写。
  *
  * 查询写法（推荐）：
  *   { "params": { "src": "pexels:night city traffic", ... } }
  * 也可在 meta.assets.queriesEn 中按带 src 的 params 场顺序给出英文查询。
  *
- * 下载后的 src 是 `job:media/pexels-<id>.mp4`，以 composition 所在 out/ 为根；
+ * 下载后的 src 是相对于项目根目录的 `out/media/pexels-<id>.mp4`；
  * 同目录的 pexels-manifest.json 永久保留作者、原页、授权与下载地址。
  */
 import { createWriteStream, existsSync, readFileSync, statSync } from 'node:fs';
@@ -15,11 +15,11 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { pickSegments } from './assets.mjs';
 
-function requestsFrom(storyboard) {
+function requestsFrom(recipeDoc) {
   const requests = [];
-  const configured = storyboard.meta?.assets?.queriesEn || storyboard.meta?.assets?.tags || [];
+  const configured = recipeDoc.meta?.assets?.queriesEn || recipeDoc.meta?.assets?.tags || [];
   let configuredIndex = 0;
-  storyboard.scenes?.forEach((scene, sceneIndex) => {
+  recipeDoc.scenes?.forEach((scene, sceneIndex) => {
     const params = scene.params;
     if (!params || typeof params !== 'object') return;
     const src = typeof params.src === 'string' ? params.src : '';
@@ -29,7 +29,7 @@ function requestsFrom(storyboard) {
     if (!inline && !useConfigured) return;
     const query = inline || configured[configuredIndex++];
     if (!query) return;
-    const fallbackDuration = storyboard.meta?.assets?.segmentDuration || 6;
+    const fallbackDuration = recipeDoc.meta?.assets?.segmentDuration || 6;
     const duration = Number(params.dur || scene.duration || fallbackDuration);
     if (!(duration > 0)) throw new Error(`${scene.id}.template 的素材窗口不是正数`);
     requests.push({ sceneIndex, sceneId: scene.id, query: String(query), duration });
@@ -77,10 +77,10 @@ export async function fetchProjectAssets({
   projectDir, provider = 'pexels', orientation = 'landscape', log = console.log,
 }) {
   const dir = path.resolve(projectDir);
-  const storyboardPath = path.join(dir, 'storyboard.json');
-  if (!existsSync(storyboardPath)) throw new Error(`找不到工程 storyboard：${storyboardPath}`);
-  const storyboard = JSON.parse(readFileSync(storyboardPath, 'utf-8'));
-  const requests = requestsFrom(storyboard);
+  const recipePath = path.join(dir, 'recipe.json');
+  if (!existsSync(recipePath)) throw new Error(`找不到工程 recipeDoc：${recipePath}`);
+  const recipeDoc = JSON.parse(readFileSync(recipePath, 'utf-8'));
+  const requests = requestsFrom(recipeDoc);
   const mediaDir = path.join(dir, 'out', 'media');
   const manifestPath = path.join(mediaDir, 'pexels-manifest.json');
   const manifest = readManifest(manifestPath);
@@ -99,11 +99,11 @@ export async function fetchProjectAssets({
     totalSeconds: requests.reduce((sum, item) => sum + item.duration, 0),
     durations: requests.map((item) => item.duration),
     provider,
-    orientation: storyboard.meta?.assets?.orientation || orientation,
+    orientation: recipeDoc.meta?.assets?.orientation || orientation,
     strict: true,
   });
   if (segments.length !== requests.length) {
-    throw new Error(`素材命中 ${segments.length}/${requests.length}，拒绝生成缺画面的 composition`);
+    throw new Error(`素材命中 ${segments.length}/${requests.length}，拒绝生成缺画面的 Ticktoon 项目`);
   }
 
   await mkdir(mediaDir, { recursive: true });
@@ -113,7 +113,7 @@ export async function fetchProjectAssets({
   for (let i = 0; i < requests.length; i += 1) {
     const request = requests[i];
     const segment = segments[i];
-    const params = storyboard.scenes[request.sceneIndex].params;
+    const params = recipeDoc.scenes[request.sceneIndex].params;
     const filename = `pexels-${segment.id}.mp4`;
     const target = path.join(mediaDir, filename);
     const previous = manifest.items.find((item) => String(item.id) === String(segment.id));
@@ -126,13 +126,13 @@ export async function fetchProjectAssets({
       try {
         await download(segment.remotePath, target);
       } catch (error) {
-        throw new Error(`Pexels#${segment.id}（${request.query}）${error.message}；storyboard 尚未回写`);
+        throw new Error(`Pexels#${segment.id}（${request.query}）${error.message}；recipe.json 尚未回写`);
       }
       downloads += 1;
       log(`  已下载 pexels#${segment.id} → ${filename}（${(statSync(target).size / 1048576).toFixed(1)}MB）`);
     }
 
-    const src = `job:media/${filename}`;
+    const src = path.relative(dir, target).split(path.sep).join('/');
     params.src = src;
     params.start = 0;
     if (params.credit === 'auto') params.credit = `PEXELS / ${segment.author}`;
@@ -167,15 +167,15 @@ export async function fetchProjectAssets({
   manifest.lastRun = {
     provider: provider,
     requestedProvider: provider,
-    orientation: storyboard.meta?.assets?.orientation || orientation,
+    orientation: recipeDoc.meta?.assets?.orientation || orientation,
     records,
   };
   if (provider === 'pexels') {
     await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   }
-  const temporary = `${storyboardPath}.tmp-${process.pid}`;
-  await writeFile(temporary, `${JSON.stringify(storyboard, null, 2)}\n`);
-  await rename(temporary, storyboardPath);
+  const temporary = `${recipePath}.tmp-${process.pid}`;
+  await writeFile(temporary, `${JSON.stringify(recipeDoc, null, 2)}\n`);
+  await rename(temporary, recipePath);
 
   return {
     ok: true,
@@ -186,7 +186,7 @@ export async function fetchProjectAssets({
     downloads,
     cacheHits,
     items: records,
-    storyboardPath,
+    recipePath,
     manifestPath: provider === 'pexels' ? manifestPath : null,
   };
 }
