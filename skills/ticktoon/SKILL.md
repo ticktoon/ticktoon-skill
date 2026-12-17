@@ -114,6 +114,23 @@ cd <dir> && npm run check
 
 生成器会重建 `film.ts`、`scenes/`、资源声明和 `timeline.json`。不要手改这些生成物；需要自由改画面时，改用普通 Ticktoon 项目，不再受 recipe 参数契约约束。
 
+### Pexels key 检查与配置
+
+使用 `pexels:` 查询前，先检查凭证状态：
+
+```bash
+node "$SKILL_DIR/scripts/auth.mjs"
+node "$SKILL_DIR/scripts/doctor.mjs" --json
+```
+
+如果缺少 `PEXELS_API_KEY`，让用户自行在终端配置，不要要求用户把密钥粘贴到对话中：
+
+```bash
+node "$SKILL_DIR/scripts/auth.mjs" set PEXELS_API_KEY <key>
+```
+
+也可以设置 `PEXELS_API_KEY` 环境变量。凭证只从环境变量或 `~/.dh-video/credentials.json` 读取，不写入 `recipe.json`、项目源码、日志或素材清单。Volc TTS 的 `VOLC_TTS_APP_ID` / `VOLC_TTS_ACCESS_TOKEN` 使用同一套检查与配置方式。
+
 ### 素材与声音
 
 - 图片、字体和视频由生成器复制进项目并写入 `ticktoon.json`。
@@ -124,8 +141,8 @@ node "$SKILL_DIR/platform/cli.mjs" assets fetch --dir <dir>
 node "$SKILL_DIR/platform/cli.mjs" generate --dir <dir>
 ```
 
-- 旁白、BGM、键盘音效和逐字时间写入 `timeline.json`。TTS 缓存位于 `.ticktoon/recipe/tts/`，需要复现时保留缓存或使用相同 provider/voice。
-- 凭证只从环境变量或既有安全配置读取，不写入 `recipe.json`、源码或日志。
+- 旁白、BGM、键盘音效和逐字时间写入 `timeline.json`。Recipe 生成使用 skill 自己的 TTS provider（Edge 或 Volc），缓存位于 `.ticktoon/recipe/tts/`；普通影片仍可使用引擎脚手架自带的 `npm run voice -- --write`。两者都输出 3.0 `timeline.json` 和 cues，但不是同一个 TTS 客户端实现。
+- 需要严格复现时保留 TTS 缓存，并记录视频来源与授权。
 
 ## 3. 红线
 
