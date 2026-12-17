@@ -51,7 +51,7 @@ npx ticktoon sheet --evenly 5 --columns 3
 5. 打开或复用工作台，由人播放、seek 和圈注：
 
 ```bash
-npx ticktoon workbench
+npx ticktoon workbench --detach
 ```
 
 收到圈注后用 `npx ticktoon feedback --json` 读取，修改普通影片源码，再用 `npx ticktoon feedback resolve <id>` 处理。
