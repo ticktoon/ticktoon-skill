@@ -15,7 +15,7 @@
     "node": ">=22"
   },
   "type": "module",
-  "description": "Ticktoon Agent 创作入口：storyboard → composition 编译、只读预览与普通 MP4 直出",
+  "description": "Ticktoon 3.0 Agent 创作入口：普通 TypeScript 影片与确定性 params recipes",
   "scripts": {
     "tt": "node platform/cli.mjs",
     "doctor": "node scripts/doctor.mjs",
