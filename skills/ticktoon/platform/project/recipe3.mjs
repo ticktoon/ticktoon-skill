@@ -19,6 +19,7 @@ import { resolveStoryboard } from '../compile/resolve.mjs';
 import { planStoryboard } from '../compile/plan.mjs';
 import { Bag } from '../compile/diag.mjs';
 import { createTts } from '../compile/tts.mjs';
+import { ENGINE_SPEC } from '../engine-spec.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SCHEMA_VERSION = 1;
@@ -378,17 +379,20 @@ function updateProjectConfig({ dir, format, total, resources }) {
 }
 
 function pinExactEngine(dir) {
+  // 版本来自本包 package.json 的 dependencies.ticktoon（见 platform/engine-spec.mjs），
+  // 升级引擎只改一处；本地联调可用 TICKTOON_LOCAL_ENGINE=file:/path/to/engine 覆盖。
+  const engineSpec = ENGINE_SPEC;
   const packageFile = path.join(dir, 'package.json');
   const pkg = JSON.parse(readFileSync(packageFile, 'utf8'));
   pkg.devDependencies ||= {};
-  pkg.devDependencies.ticktoon = '3.0.1';
+  pkg.devDependencies.ticktoon = engineSpec;
   writeJson(packageFile, pkg);
 
   const lockFile = path.join(dir, 'package-lock.json');
   if (existsSync(lockFile)) {
     const lock = JSON.parse(readFileSync(lockFile, 'utf8'));
     if (lock.packages?.['']?.devDependencies) {
-      lock.packages[''].devDependencies.ticktoon = '3.0.1';
+      lock.packages[''].devDependencies.ticktoon = engineSpec;
     }
     writeJson(lockFile, lock);
   }

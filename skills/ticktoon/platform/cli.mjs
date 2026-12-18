@@ -174,7 +174,7 @@ function usage() {
   tt recipe show <id> [--dev] [--json]
   tt assets fetch [--dir <项目>] [--provider pexels] [--orientation landscape]
 
-普通影片创建后，直接在项目中使用 npx ticktoon check / reload / sheet / workbench / render。`);
+普通影片创建后，在项目中使用 npm run check，以及 npx ticktoon reload / sheet / workbench / render。`);
 }
 
 try {

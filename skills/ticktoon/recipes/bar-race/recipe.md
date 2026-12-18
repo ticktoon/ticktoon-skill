@@ -25,8 +25,8 @@ tt new <dir> --recipe bar-race
 tt generate --dir <dir>
 cd <dir>
 npm run check
-npx ticktoon sheet 0.8 4.2 8.5 11.6 --columns 2
-npx ticktoon workbench
 ```
+
+这是确定性模板，不需要常规 `sheet` / `shot` 巡检；`npm run check` 通过后，按 SKILL 的工作台规则把 Studio 预览交给用户，由用户在工作台查看并点击导出按钮导出 MP4；只有用户明确要求导出 MP4 时，才执行 `npx ticktoon render --out out/film.mp4`。只有排查具体模板错误时，才按需定点截图。
 
 模板只在起点和终点之间插值，不应把结果表述为真实逐年排名。需要真实逐年数据或自定义视觉时，改用普通 Ticktoon 项目。

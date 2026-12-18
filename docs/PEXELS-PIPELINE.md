@@ -1,46 +1,54 @@
 # Pexels 实拍素材流水线
 
-本文只讲 Pexels 实时检索、下载与回写；突发新闻配方的运行时契约见 `recipes/news-broadcast/recipe.md`。
+本文说明 `footage` recipe 的 Pexels 检索、下载、缓存和回写。新闻、排行榜等其他 recipe 不使用这条素材链。
 
-## Pexels 实时检索与下载
+## 查询写法
 
-在带视频模板的 params 场里，把查询写在 `scene.params.src`：
+在 `recipe.json` 的 `scenes[].params.src` 中写入：
 
 ```json
 {
-  "params": {
-    "src": "pexels:city traffic night aerial",
-    "title": "城市在夜色里\\n保持流动",
-    "kicker": "01 / CITY AFTER DARK",
-    "credit": "auto"
-  }
+  "src": "pexels:city traffic night aerial",
+  "start": 0,
+  "title": "城市在夜色里\n保持流动",
+  "kicker": "01 / CITY AFTER DARK",
+  "credit": "auto"
 }
 ```
 
-也可按带 `src` 的 params 场顺序使用 `meta.assets.queriesEn`。窗口长度优先取 `params.dur`，其次 `scene.duration`，最后取 `meta.assets.segmentDuration`（默认 6 秒）。
+也可按带 `src` 的场景顺序使用 `meta.assets.queriesEn`。素材窗口时长优先取 `params.dur`，其次 `scene.duration`，最后取 `meta.assets.segmentDuration`（默认 6 秒）。
+
+## 获取命令
 
 ```bash
-# 任何无 key、检索、时长或下载失败都退出非零，不替换素材
-node platform/cli.mjs assets fetch --project <工程目录> --provider pexels --orientation landscape
-
-# 竖屏检索
-node platform/cli.mjs assets fetch --project <工程目录> --provider pexels --orientation portrait
-
-# 编译与导出
-node platform/cli.mjs build --dir <工程目录>
-node platform/cli.mjs export --dir <工程目录>
+node "$SKILL_DIR/platform/cli.mjs" assets fetch --dir <工程目录> --provider pexels --orientation landscape
+node "$SKILL_DIR/platform/cli.mjs" assets fetch --dir <工程目录> --provider pexels --orientation portrait
 ```
 
-凭证链沿用 `scripts/config.mjs`：环境变量 `PEXELS_API_KEY` 优先，其次 `~/.dh-video/credentials.json`。密钥不会写入 storyboard、composition 或 manifest。
+无 key、检索失败、时长不足或下载失败都会非零退出，不使用内置素材替代。
 
-### 缓存与引用
+## 凭证
 
-- 文件落在 `<工程>/out/media/pexels-<id>.mp4`，不污染 `assets/`。
-- storyboard 回写为 `job:media/pexels-<id>.mp4`。`job:` 以 composition 所在的 `out/` 为根，render、preview、snapshot 和静帧检查共用这一约定。
-- 已完成回写的工程再次执行 `assets fetch` 不会搜索或下载；如果作者恢复 `pexels:` 查询并重新检索，已存在的同 ID 文件只命中缓存，不重复下载。
-- `<工程>/out/media/pexels-manifest.json` 记录 ID、查询、作者、作者页、素材原页、原始/选用时长、下载 URL、预览图和 Pexels License。`credit: "auto"` 会把作者回填到 `scene.params.credit`。
-- 无 key、检索失败或下载失败都会直接退出，storyboard 不回写，不使用内置素材替代；manifest 的 `provider` 可核对素材确实来自 Pexels。
+环境变量 `PEXELS_API_KEY` 优先，其次 `~/.dh-video/credentials.json`。检查或配置：
 
-## 样片
+```bash
+node "$SKILL_DIR/scripts/auth.mjs"
+node "$SKILL_DIR/scripts/auth.mjs" set PEXELS_API_KEY <key>
+```
 
-Pexels 实拍样片由 `footage` 配方和 `assets fetch` 生成；凭证与缓存约定见上节。
+不要把密钥写入 `recipe.json`、生成项目、日志或对话。
+
+## 缓存与回写
+
+- 视频缓存到 `<工程>/out/media/pexels-<id>.mp4`。
+- `params.src` 回写为相对项目根目录的 `out/media/pexels-<id>.mp4`，供下一次 `tt generate` 读取。
+- 已完成本地化的场景再次执行 `assets fetch` 不会重新搜索；若恢复 `pexels:` 查询，同 ID 文件只命中缓存。
+- `<工程>/out/media/pexels-manifest.json` 保存 ID、查询、作者、原页、授权、下载地址等信息。
+- `credit: "auto"` 会把 Pexels 作者回填到 `params.credit`。
+- 获取后执行：
+
+```bash
+node "$SKILL_DIR/platform/cli.mjs" generate --dir <工程目录>
+```
+
+生成器会把视频复制到 `assets/video/`，写入 Ticktoon 3.0 的 video resource，并在模板中通过 `api.video(name, sourceTime)` 读取。

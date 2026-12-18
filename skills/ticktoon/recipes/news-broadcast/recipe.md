@@ -27,9 +27,9 @@ tt new <dir> --recipe news-broadcast --no-generate
 tt generate --dir <dir>
 cd <dir>
 npm run check
-npx ticktoon sheet 1.4 4.5 7.5 10.2 --columns 2
-npx ticktoon workbench
 ```
+
+这是确定性模板，不需要常规 `sheet` / `shot` 巡检；`npm run check` 通过后，按 SKILL 的工作台规则把 Studio 预览交给用户，由用户在工作台查看并点击导出按钮导出 MP4；只有用户明确要求导出 MP4 时，才执行 `npx ticktoon render --out out/film.mp4`。只有排查具体模板错误时，才按需定点截图。
 
 生成后的 `film.ts`、`scenes/`、字体、地图和 `timeline.json` 由生成器维护；需要改文案时只改 `recipe.json`，然后重新生成。
 

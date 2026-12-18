@@ -47,8 +47,8 @@ tt generate --dir <dir>
 tt generate --dir <dir>
 cd <dir>
 npm run check
-npx ticktoon sheet 1.5 4.6 7.0 --columns 3
-npx ticktoon workbench
 ```
+
+这是确定性模板，不需要常规 `sheet` / `shot` 巡检；`npm run check` 通过后，按 SKILL 的工作台规则把 Studio 预览交给用户，由用户在工作台查看并点击导出按钮导出 MP4；只有用户明确要求导出 MP4 时，才执行 `npx ticktoon render --out out/film.mp4`。只有排查具体模板错误时，才按需定点截图。
 
 TTS 音频、BGM、cues 和逐字 `chars` 写入 `timeline.json`。生成的 `scenes/captions.ts` 使用 `api.cues` 绘制逐字字幕。需要严格复现时保留 `.ticktoon/recipe/tts/` 缓存，并记录视频来源与授权。
