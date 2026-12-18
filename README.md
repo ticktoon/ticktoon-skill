@@ -11,7 +11,7 @@
   <h1>Let agents make videos.</h1>
 
   <p>
-    <strong>Ticktoon Skill 3.0 · The creative extension layer for Ticktoon</strong><br>
+    <strong>Ticktoon Skill · The creative extension layer for Ticktoon</strong><br>
     From a single prompt to finished films, news cards, race charts, footage overlays, and future media workflows.
   </p>
 
@@ -49,7 +49,7 @@ npx skills add ticktoon/ticktoon-skill
 Then describe the video:
 
 ```text
-Use Ticktoon to make a 20-second product launch film with a deep-blue tech direction. Give me two visual directions first.
+Use Ticktoon to make a breaking news video.
 ```
 
 The agent creates the project, authors the visuals, prepares narration and media, and opens the Ticktoon workbench. Review the result, leave annotations, and ask the agent to export MP4 when ready.

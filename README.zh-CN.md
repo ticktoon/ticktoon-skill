@@ -11,7 +11,7 @@
   <h1>让 Agent，把视频做出来。</h1>
 
   <p>
-    <strong>Ticktoon Skill 3.0 · Ticktoon 的创作扩展层</strong><br>
+    <strong>Ticktoon Skill · Ticktoon 的创作扩展层</strong><br>
     从一句话生成影片，到新闻、榜单、实拍模板，再到更多素材、语音和内容工作流。
   </p>
 
@@ -49,7 +49,7 @@ npx skills add ticktoon/ticktoon-skill
 然后直接对 Agent 描述需求：
 
 ```text
-用 Ticktoon 做一支 20 秒的深蓝科技风产品宣传片，先给我两个视觉方向。
+用 Ticktoon 做一个突发新闻视频。
 ```
 
 Agent 会创建项目、编写画面、准备旁白和素材，并打开 Ticktoon 工作台。你只需继续提修改意见、预览和圈注，确认后再让 Agent 导出 MP4。
