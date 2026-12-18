@@ -56,7 +56,7 @@ export async function resolveStoryboard({ storyboard, recipe, catalog, tts }) {
           msg: `provider "${tts.provider || 'tts'}" 未返回语音时长，scenes.${scene.id} 按 ${CHARS_PER_SECOND} 字/秒估算为 ${speech.toFixed(2)}s；写 scene.duration 可显式覆盖`,
         });
       }
-      scenes.push({ speech, estimated, words: result.words || null, src: result.src || null });
+      scenes.push({ speech, estimated, words: result.words || null, src: result.src || null, file: result.file || null });
     } else {
       scenes.push({ speech: estimateSpeech(scene.narration), estimated: true });
     }

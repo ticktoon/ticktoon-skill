@@ -1,37 +1,54 @@
-# footage · 实拍
+# footage · 实拍压字
 
-通过 Pexels 检索或本地视频素材拼接成完整短片。真实素材铺满画幅，只压一两行硬短句；靠镜头切换与素材本身讲事实，不靠手绘。
+横屏 `1920×1080@30` 的实拍短片：视频满幅 cover，叠加暗色渐变、一至两行压屏短句、来源、章节进度和逐字旁白字幕。
 
-选中本 recipe 后，这份文档就是创作纲要：recipe 只规定固定版式与素材检索意图，题材与叙事由 storyboard 自由组织。
+## 参数结构
 
-## 内容怎么写
+`recipe.json` 的每个 `scenes[]` 是一段素材：
 
-- 每场只写 `scene.params`；画面固定满幅 cover，不缩成卡片。
-- `title` 是压屏短句，分行只用 `\n`；不要让自动折行决定断句。
-- `keywords` 只描述检索意图，不要写素材名或 Pexels id 当题材枚举。
-- 字幕固定 `perchar`、`band: false`，位于底部进度条上方；压屏 `title` 只提炼画面短句，不重复 narration。
-- 使用 `pexels:` 查询时必须先配置 `PEXELS_API_KEY` 并执行 `tt assets fetch`；无 key、检索或下载失败会直接报错，不会替换成内置素材。使用本地视频时不需要 Pexels key。
+```json
+{
+  "id": "s01",
+  "narration": "可选旁白；有旁白时时长由 TTS + 首尾留白决定",
+  "targetDuration": 6,
+  "params": {
+    "src": "本地视频路径，或先保留 pexels: 查询",
+    "start": 0,
+    "title": "第一行\n第二行",
+    "kicker": "章节名",
+    "keywords": ["检索意图", "高亮词"],
+    "credit": "auto"
+  }
+}
+```
 
-## 视觉与数值依据
+- `title`：必填，用 `\n` 主动断行，最多三行；过长时模板会缩字号。
+- `kicker`：必填，同时作为底部章节名。
+- `keywords`：可选，最多 4 个；命中的文字用暗红色强调。
+- `credit`：默认 `auto`，Pexels 获取后回填作者；本地素材可写实际来源。
+- `start`：源视频起始秒，默认 0。
+- 不写 `code`、`setup` 或额外视觉字段。
 
-- 调色板固定在模板内：深棕黑底（`#0E0C0A`）、暖白字（`#F0ECE4`）、暗红强调（`#C0392B`）；recipe 不声明颜色。
-- 模板使用固定安全边距；压屏字用模板基准字号，不再叠第二层标题。
-- 素材上只用发丝线与细分割线。
-- `captions.style: "perchar"`、`band: false`、`top: 0.83`，无字幕背景；`audio.mood: "soft"`，音量 0.1，淡入 2s / 淡出 2.6s。
-- 素材检索、缓存、署名与降级链见 `references/pexels.md`。
+## 素材获取
 
-## 章节进度
+本地视频可直接生成。使用 Pexels 时先配置 `PEXELS_API_KEY`：
 
-- 底部固定显示 `56px` 高的全片章节进度条，使用 `TT.progress.chapters`，不再另写模板内进度实现。
-- 每场就是一章，`params.kicker` 同时作为章节名；章节宽度按该场实际时长占全片的比例计算，旁白改变时长后自动更新。
-- 进度条按全片时间连续推进，不会每场重新从 0 开始，也不参与单场淡入淡出。
-- 该组件只用于视频画面，不提供点击跳转或 hover tooltip。
+```bash
+tt new <dir> --recipe footage --no-generate
+tt assets fetch --dir <dir>
+tt generate --dir <dir>
+```
 
-## 字体
+`assets fetch` 会把下载视频缓存到 `out/media/`，将 `params.src` 改写为项目相对路径，并保存作者、原页、授权和下载地址清单。生成器再把视频复制到标准 `assets/video/` 并写入 3.0 资源声明。
 
-压屏字与模板内文字使用 `sans-900`，细标注使用 `sans-400`，字体已由模板统一加载。
+## 生成、字幕与审查
 
-## 骨架样例
+```bash
+tt generate --dir <dir>
+cd <dir>
+npm run check
+```
 
-《第一班车》两场：天还没全亮，街上已经有第一班车 / 窗户一扇扇亮起来，一天就这么开始。
-每场一段满幅实拍，一句压屏短句，硬切衔接。
+这是确定性模板，不需要常规 `sheet` / `shot` 巡检；`npm run check` 通过后，按 SKILL 的工作台规则把 Studio 预览交给用户，由用户在工作台查看并点击导出按钮导出 MP4；只有用户明确要求导出 MP4 时，才执行 `npx ticktoon render --out out/film.mp4`。只有排查具体模板错误时，才按需定点截图。
+
+TTS 音频、BGM、cues 和逐字 `chars` 写入 `timeline.json`。生成的 `scenes/captions.ts` 使用 `api.cues` 绘制逐字字幕。需要严格复现时保留 `.ticktoon/recipe/tts/` 缓存，并记录视频来源与授权。

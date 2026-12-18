@@ -1,28 +1,47 @@
 /**
- * 建工程：把 recipe 的骨架 storyboard 复制成工程的 storyboard.json。
- *
- * params recipe 的骨架是一份完整固定样例；code recipe 的骨架是一个最小空壳。
- * 骨架只是起点，不是要照抄的成片；code 模式按需查阅 references/ 中的 API 与 kit 文档。
+ * Project creation for ordinary films and deterministic params recipes.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { initProject } from 'ticktoon/host';
+import {
+  generateRecipeProject,
+  recipeExampleDocument,
+  writeJson,
+} from './recipe3.mjs';
 
-export function newProject({ dir, recipe, catalog }) {
+export async function scaffoldFilmProject(dir) {
+  const result = await initProject(dir, { template: 'starter', install: true });
+  return {
+    mode: 'film',
+    dir,
+    target: path.join(dir, 'film.ts'),
+    result,
+  };
+}
+
+export async function newProject({ dir, recipe = null, catalog, generate = true }) {
+  if (!recipe) return scaffoldFilmProject(dir);
+
   const entry = catalog.recipes.get(recipe);
-  if (!entry) {
+  if (!entry || entry.mode !== 'params') {
     throw new Error(`未知 recipe "${recipe}"；可用：${[...catalog.recipes.keys()].join(' / ')}`);
   }
-  const skeletonPath = path.join(entry.dir, 'skeleton.storyboard.json');
-  if (!existsSync(skeletonPath)) {
-    throw new Error(`recipe ${recipe} 缺少 skeleton.storyboard.json（建工程与回归都用它）`);
-  }
 
-  const storyboard = JSON.parse(readFileSync(skeletonPath, 'utf-8'));
-  mkdirSync(dir, { recursive: true });
-  const target = path.join(dir, 'storyboard.json');
-  if (existsSync(target)) {
-    throw new Error(`${target} 已存在；换个目录，或先备份再删`);
+  const scaffold = await scaffoldFilmProject(dir);
+  const doc = recipeExampleDocument(entry);
+  writeJson(path.join(dir, 'recipe.json'), doc);
+  if (!generate) {
+    return {
+      ...scaffold,
+      mode: 'recipe-draft',
+      target: path.join(dir, 'recipe.json'),
+    };
   }
-  writeFileSync(target, JSON.stringify(storyboard, null, 2) + '\n');
-  return { target, storyboard, mode: entry.mode };
+  const generated = await generateRecipeProject({ dir });
+  return {
+    ...scaffold,
+    ...generated,
+    mode: 'recipe',
+    target: path.join(dir, 'recipe.json'),
+  };
 }

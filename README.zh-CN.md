@@ -1,313 +1,132 @@
+<div align="right">
+  <a href="https://github.com/ticktoon/ticktoon-skill/blob/develop/README.md">English</a>
+</div>
+
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ticktoon/ticktoon/main/assets/ticktoon_logo.png">
-    <img src="https://raw.githubusercontent.com/ticktoon/ticktoon/main/assets/ticktoon_logo_dark_text.png" alt="Ticktoon" width="640">
+    <img src="https://raw.githubusercontent.com/ticktoon/ticktoon/main/assets/ticktoon_logo_dark_text.png" alt="Ticktoon" width="380">
   </picture>
 
-# Ticktoon Skill
+  <h1>让 Agent，把视频做出来。</h1>
 
-<p><strong>Ticktoon 的 Agent 创作层。写 storyboard，出 MP4。</strong></p>
+  <p>
+    <strong>Ticktoon Skill 3.0 · Ticktoon 的创作扩展层</strong><br>
+    从一句话生成影片，到新闻、榜单、实拍模板，再到更多素材、语音和内容工作流。
+  </p>
 
-<p>
-    <a href="https://nodejs.org/"><img alt="Node.js 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white"></a>
-    <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API"><img alt="Protocol v1.0" src="https://img.shields.io/badge/Protocol-v1.0-08A9E6?style=flat-square"></a>
-    <a href="https://www.google.com/chrome/"><img alt="Chrome 120+" src="https://img.shields.io/badge/Chrome-120%2B-263238?style=flat-square&logo=googlechrome&logoColor=white"></a>
-    <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square"></a>
-    <a href="https://github.com/ticktoon/ticktoon-skill/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ticktoon/ticktoon-skill?style=flat-square&label=release"></a>
-    <a href="https://github.com/ticktoon/ticktoon-skill/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/ticktoon/ticktoon-skill?style=flat-square&logo=github&label=Stars"></a>
-</p>
+  <p>
+    <a href="https://nodejs.org/"><img alt="Node.js 22+" src="https://img.shields.io/badge/Node.js-22%2B-339933?style=flat-square&amp;logo=node.js&amp;logoColor=white"></a>
+    <a href="https://github.com/ticktoon/ticktoon"><img alt="Ticktoon 3.0" src="https://img.shields.io/badge/Ticktoon-3.0-27C9A5?style=flat-square"></a>
+    <a href="https://www.typescriptlang.org/"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white"></a>
+    <a href="https://www.google.com/chrome/"><img alt="Chrome" src="https://img.shields.io/badge/Chrome-required-263238?style=flat-square&amp;logo=googlechrome&amp;logoColor=white"></a>
+    <a href="https://github.com/ticktoon/ticktoon-skill/blob/develop/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-27C9A5?style=flat-square"></a>
+  </p>
 
-<p><a href="README.md">English</a> · <strong>简体中文</strong></p>
+  <p>
+    <a href="https://ticktoon.github.io/ticktoon/homepage/"><strong>Ticktoon 主页</strong></a>
+  </p>
 </div>
 
-**Ticktoon Skill 是 [Ticktoon](https://github.com/ticktoon/ticktoon) 的 Agent 创作层。**
+<br>
 
-LLM 只写一份 `storyboard.json`。平台把它编译成 protocol v1.0 `composition.json`；引擎用 `tick(t)` 同步渲染每一帧；Chrome 直接导出普通 MP4。
+<p align="center">
+  <a href="https://ticktoon.github.io/ticktoon/homepage/">
+    <img src="https://raw.githubusercontent.com/ticktoon/ticktoon/main/assets/ticktoon_studio.jpg" alt="Ticktoon 工作台" width="100%">
+  </a>
+</p>
 
-## 能做什么
-
-当前运行时有一个默认 code recipe `general`，以及三个固定模板 params recipe。没有匹配到固定模板时默认使用 `general`：code 场景可用 Canvas / Three 自由绘制并按需使用公共 kit；params 场景通过 `scene.params` 填写固定模板。`tt recipe list` 是随目录实时变化的唯一货架。
-
-**[查看示例作品](https://ticktoon.github.io/ticktoon-skill/showcase/)** — 完整视频及对应的 storyboard 源文件。
-
-| Recipe | 画面 | 内容载体 | 适合 |
-|---|---|---|---|
-| `general` | 自行编写 Canvas / Three 画面，不规定配色、版式或叙事风格 | `scene.code`，可选 `scene.setup` | 没有固定模板可匹配的视频、科普讲解、自定义图形、混合视觉风格、文字排版、图表、粒子与 3D |
-| `news-broadcast` | 固定竖版新闻卡：蓝色径向底、世界地图、流动线 | `scene.params` | 突发快讯、标题 / 正文 / 来源 |
-| `bar-race` | 深色竖版竞速榜、斜切标题、年份与倒影 | `scene.params` | 2–18 个对象的排名竞速 |
-| `footage` | 满幅真实素材 + 硬短句 | `scene.params` | Pexels 或本地实拍混剪 |
-
-除此之外：
-
-- **自由 Canvas / Three 与可选 setup**——在 `scene.setup` 中一次初始化持久对象，在 `scene.code` 中逐帧绘制；场景调用 `api.three()` 时编译器会自动补上 `"needs": ["three"]`，无需手写声明。
-- **可选 kit**——`TT.text`、`TT.pen`、`TT.mark`、`TT.board`、`TT.geom`、`TT.chart`、`TT.newsBg`、`TT.chronicle`、`TT.anatomy` 等；编译器只注入场景实际用到的成员，转场边界另注入 `TT.transition` 生成双帧合成场。
-- **可选字幕：6 种样式 + `none`**——plain、perchar、karaoke、collage、vertical、tornpaper，支持逐字时间与主体避让。
-- **旁白与声音**——TTS 内部自动选择：火山凭证齐备时用 Volc，否则零密钥 Edge；BGM/SFX 可选，支持淡入淡出、人声闪避和单片 `uses.audio` 覆盖。
-- **实拍素材**——Pexels 检索、下载、署名与缓存；无 key 或失败直接报错，本地视频不需要 key。
-- **预览与审片**——只读预览、静帧、probe 凭据；预览页可逐帧画笔圈注，发送后立即把批次交给 Agent 解读修改；重编译后重新预览，开始下一轮。
-- **人审片，按需排障**——画面好坏由人在 Preview Studio 审片判断，创作流程不抽帧联系表、不靠读图自动改片。`tt stills` / `tt probe` 是按需定点排障，`tt det` 检查编译确定性。`tt qa`（渲染错误门禁 + 12 格联系表）保留为可选工具，但不在默认创作流程中。
-- **直接出 MP4**——通过 WebCodecs 与 Mediabunny 输出 H.264 + AAC，不调用外部 FFmpeg 可执行文件。
-- **画幅**——1920×1080@30 与 1080×1920@30。
+<p align="center"><sub>Ticktoon 工作台：预览、时间轴、圈注与导出</sub></p>
 
 ## 快速开始
 
-Ticktoon Skill 不是独立应用，而是 WorkBuddy 等 Agent 调用的创作能力。安装后，只需用自然语言描述题材、时长和风格；Agent 会选择 recipe、编写 storyboard、生成旁白与画面，并打开审片器。
-
-### 1. 安装
-
-对话框输入（WorkBuddy / Claude Code 等 Agent 平台均支持）：
-
-```text
-帮我安装 github.com/ticktoon/ticktoon-skill
-```
-
-或使用命令行：
+需要 **Node.js 22+**、**Chrome**、**Ticktoon 3.0.x** 引擎（精确版本见 `skills/ticktoon/package.json`），以及能读写文件并执行命令的 Agent 平台。
 
 ```bash
 npx skills add ticktoon/ticktoon-skill
 ```
 
-**从源码（开发）：**
-
-```bash
-git clone https://github.com/ticktoon/ticktoon-skill.git
-cd ticktoon-skill/skills/ticktoon
-npm install && node scripts/doctor.mjs --install
-```
-
-环境要求：Node.js 18+（建议 22 LTS）、Chrome 120+、WebGL2。安装后首次使用会自动完成依赖安装、资产恢复与环境检查。
-
-### 2. 开始创作
-
-安装后可从技能列表调用，也可以直接在对话中点名：
-
-> 帮我做个突发新闻视频
-
-> 使用 ticktoon-skill，做一个 60 秒的科普视频，讲复利，面向完全不了解理财的观众。结合动态文字和清晰图表，视觉方向按内容选择。
-
-> 使用 ticktoon-skill，做一集 60–90 秒的《刘邦为什么放走刑徒？》，用地图、文书和克制的符号化人物来讲故事。
-
-作品生成后，WorkBuddy 会给出预览地址。你可以播放、逐帧检查，也可以继续在对话中要求修改；下图展示了创作、圈注修复与审片连在一起的工作方式。
-
-![WorkBuddy 中的 Ticktoon 创作、圈注修改与审片](assets/readme/创作-审片.jpg)
-
-配音由内部自动选择：火山凭证齐备时使用 Volc TTS，否则使用零密钥 Edge TTS。Volc TTS 与 Pexels 通过 `node scripts/auth.mjs set <KEY> <value>` 配置；凭证只从环境变量或 `~/.dh-video/credentials.json` 读取，不写入 storyboard 或工程。
-
-## 架构
-
-运行时只有四层，刻意保持精简：
-
-| 层          | 位置                     | 职责                                                                                                          | Agent 何时读    |
-| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------------- | --------------- |
-| 操作契约    | `SKILL.md`               | 路由、创作闭环、红线、交付自检                                                                                | 每次任务        |
-| recipe 规范 | `recipes/<id>/`          | `recipe.json`、`skeleton.storyboard.json`、可选 `recipe.md`；params 型另有 `template.js` | params 按需读文档；general 不需要固定风格纲要 |
-| 运行时参考  | `references/`            | `scene.code` 与公共 kit 的 API 手册                                                                           | 需要时读 1 篇   |
-| 内容        | `<工程>/storyboard.json` | 本片场景、旁白、字幕、素材、code、params                                                                      | **写**          |
-
-创作层之下是实现层：`platform/kit/`（公共 kit 与字幕样式）、`platform/compile/`（六阶段编译）、`platform/inspect/`（质量管线），以及 Ticktoon 引擎。
-
-两件东西承载全部能力：
-
-| 单位       | 位置            | 它负责                                                                                                                                                    | 它不负责         |
-| ---------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| **recipe** | `recipes/`      | `mode` 与可选 `rules`、`captions`、`audio`、`pacing`；params 型必须有 `rules`，并负责 `template`（`draw / params / resources / needs / defaultSfx / sfxTrack / inkless`） | 内容、叙事、绘制；general 不拥有统一画风 |
-| **kit**    | `platform/kit/` | 可选的复用绘制词法：文字、笔、标注、舞台、几何/相机、转场、字幕、新闻背景、纸上剧场、解剖                                                                 | 构图、题材       |
-
-recipe 只有两种模式：`mode: "code"` 由场景写 `scene.code`，可加一次性 `scene.setup`，并按需调用公共 kit 与 Three；code recipe 的 `rules` 可省略，general 就没有 rules，此时 `RULES` 为 `{}`，不存在隐藏的白板约束。`mode: "params"` 由场景写 `scene.params`，画面交给 recipe 自带的 `template.js` 画定。字体不写进 recipe：字体库由 `assets/fonts/manifest.json` 定义，code 场在 `scene.resources` 里声明 `{"type":"font","name":"<manifest 键>"}`（`src` 由编译期补齐），params 模板把字体键写死在模板代码并在 `template.resources` 声明。颜色由 kit 自带默认值或 `scene.code` 直接写 hex，背景由 `scene.code` / 模板自己铺满。所有取值静态可追踪。
-
-## 创作流程
-
-创作模型刻意保持单一：一份 storyboard、一条编译链、一条同步渲染路径。storyboard 是唯一手写文件；recipe 给技术契约和可选默认值，params 型 recipe 自带固定模板，kit 提供可选绘制词法。
+然后直接对 Agent 描述需求：
 
 ```text
-用户需求
-   ↓
-SKILL.md ── 选 recipe，按模式读必要的 storyboard / params 文档
-   ↓
-storyboard.json                  ← Agent 唯一手写的文件
-   ├─ scene.code + 可选 setup           general：自定义 Canvas / Three 画面
-   └─ scene.params               params 型 recipe：交给 recipe 模板的字段
-   ↓
-schema → resolve → plan → emit → check → assemble
-   ↓
-composition.json
-   ↓
-ticktoon tick(t)                 同一条同步渲染路径
-   ├─ 只读预览 / 画笔圈注
-   ├─ stills / probe / qa / det
-   └─ WebCodecs + Mediabunny → MP4（H.264 + AAC）
+用 Ticktoon 做一支 20 秒的深蓝科技风产品宣传片，先给我两个视觉方向。
 ```
 
-### 资源（scene.resources）
+Agent 会创建项目、编写画面、准备旁白和素材，并打开 Ticktoon 工作台。你只需继续提修改意见、预览和圈注，确认后再让 Agent 导出 MP4。
 
-场景通过 `scene.resources` 声明外部素材，共四种 `type`：
+## 现在可以做什么
 
-| type    | 加载             | 读取                   | src 来源                      | 说明                                   |
-| ------- | ---------------- | ---------------------- | ----------------------------- | -------------------------------------- |
-| `image` | `new Image()`    | `api.img(name)`        | 直接写 src                    | 图片与 SVG（SVG 栅格化后当图用）       |
-| `video` | 浏览器视频       | `api.video(name)`      | 直接写 src                    | 可取 `start` 秒偏移                    |
-| `font`  | `FontFace`       | `TT.text` 的 `fontKey` | **manifest 键**，编译期补 src | 内置资产，`assets/fonts/manifest.json` |
-| `data`  | `fetch → bytes`  | `api.data(name)`       | 直接写 src                    | 原始字节 `Uint8Array`：JSON / CSV / GLB / HDR 等 |
+| | |
+|---|---|
+| **自由创作影片**<br>产品宣传、科普、图解、数据可视化、代码、粒子、Three.js 和 3D 画面，都可以直接用 TypeScript 实现。 | **固定配方快速出片**<br>新闻卡、竞速排行榜、实拍压字等成熟版式，通过参数和素材即可重复生成。 |
+| **旁白、字幕与声音**<br>支持 Edge / Volc TTS、逐字时间、BGM 和音效；也可以为其他语音 Provider 增加适配。 | **素材准备与审片**<br>支持本地视频、Pexels 检索与缓存、字体和图片；在统一工作台中预览、圈注和导出。 |
 
-关键边界：
+### 内置固定配方
 
-- **manifest 只服务内置资产**（font / bgm / sfx），它们用稳定语义键引用，换文件不改 storyboard。image / video / data 是某部片子的临时素材，src 直接写路径（如 `skill:assets/data/foo.json`），不进 manifest。
-- **引擎不解析 `data`**：只把文件读成原始字节（`Uint8Array`）并按 src 缓存。解码与格式含义由场景顶层代码 / kit 决定（文本先 `new TextDecoder().decode(api.data(name))` 再 `JSON.parse`；GLB、HDR 自己写解析，解析一次并在 draw 里捕获，别每帧重做）。因此大素材（插值数据、图表数据、配置、字幕、LUT）应外置成 data 文件，不要塞进 `scene.code` 或 `scene.setup`——两者各有 50000 字符上限。
-- 只调用 `api.img` / `api.video` / `api.data` 引用本场声明过的资源；未声明会在编译期报 `CODE_RESOURCE_MISSING`。
+| Recipe | 画幅 | 适合内容 | 文档 |
+|---|---|---|---|
+| `news-broadcast` | 1080×1920 | 突发新闻、公告、快讯 | [news-broadcast](skills/ticktoon/recipes/news-broadcast/recipe.md) |
+| `bar-race` | 1080×1920 | 2–18 个实体的竞速排行和数据变化 | [bar-race](skills/ticktoon/recipes/bar-race/recipe.md) |
+| `footage` | 1920×1080 | 本地/Pexels 实拍、压屏短句、旁白和逐字字幕 | [footage](skills/ticktoon/recipes/footage/recipe.md) |
 
-编译是确定性的：同一份 storyboard 与相同输入产出同一份 `composition.json`，由 `tt det` 验证。渐进式披露也是设计的一部分：`SKILL.md` 只做路由，随后读 storyboard 契约；params 型再读对应模板文档。`references/` 按需一次读一篇。
-
-## 双帧转场：真正的场间合成
-
-转场不是在前场末尾盖一层效果、再从黑色里捞出后场。编译器会为边界生成一个独立的转场 `code scene`，同时绘制前后两场到离屏画布，再合成两张完整画面。因此 `push-left / push-up` 中两张图真正拼接移动，`wipe-left / wipe-up` 直接揭示后场，`iris` 直接打开圆形窗口，都不经过机制性的黑色间隙。
-
-storyboard 只需要在边界前一场选择固定预设：
-
-```json
-{
-  "id": "s01",
-  "duration": 4,
-  "transition": "push-up",
-  "code": "/* 完整前场 */"
-}
-```
-
-内置 10 种固定预设：交叉融合、向左 / 向上擦入与推移、缩放、故障、圆形揭示，以及参考 GL Transitions 的 `squares-wire`、`morph`。方向由完整预设名区分，不开放出入场、圆心等零散参数。图案转场仍使用确定性 Canvas 路径与切片，不引入 WebGL 或像素回读。双帧转场用于 `scene.code` 边界；画面中的文字也只是完整画面的一部分，不做字幕特例。
-
-视觉时间轴采用 `(A-D/2) + T(D) + (B-D/2)`，总片长不变。旁白、SFX、BGM 与 SRT 仍按原始 A/B 逻辑时间轴生成，不随视觉节点移动。详见 [转场协议](skills/ticktoon/references/transition.md)。
-
-## QA：一次浏览器会话，抽帧、凭据、联系表一次完成
-
-`tt qa` 只用于 `code` 配方；`params` 配方使用固定模板，跳过 QA，直接 `tt preview`。对 `code` 配方，`tt qa` 不是“循环截图”。它只 build 一次，然后用一个本机 Chrome 会话（CDP）按场景采样 24–30 帧；每一帧都走引擎自己的 capture 链路：
+对 Agent 可以直接说：
 
 ```text
-pause → seek(t) → await video.settle(t) → 同步 tick(t) 重绘 → PNG
+用新闻卡模板做一条 10 秒快讯，标题是……，来源是……
 ```
-
-帧是否稳定由引擎判断，不靠固定 `sleep`。机器快时不会白等；机器慢或视频解码重时，也不会抽到 settle 之前的黑帧/旧帧。
-
-同一个页内回调里算出 32×18 亮度探针，并把当前帧贴进 12 格联系表；随后一次读取这一帧的真实绘制凭据（单元墨迹框 / 文字 / 字幕）。拼图在页面里完成，不为拼图再渲染一轮，也不把 N 张 PNG 搬回 Node 再拼。
-
-采样点按场景分配：每场至少一帧；单帧取场中 55%，多帧沿 18%–82% 铺开，避开入场和退场；联系表首格取开场 6%，末格取收尾 94%。联系表是视觉证据，不是评分卡。
-
-机器只做轻门禁：`RENDER_PAGE_ERROR` 与 `QA_INK_EMPTY`（场景单元执行了却没有可见墨迹）。安全框、碰撞、文字互压、字幕带、对比度、停留时间都不自动打分——交给联系表和人 / Agent 判断。报告里只留真实命中的问题，不保留降级检查。
-
-**两种 QA 技术路线对比**（本机实测，27 帧 code 场景；Ticktoon 数据含 build）：
-
-| 项目 | Playwright 截图方案 | Ticktoon Canvas 方案 |
-|---|---|---|
-| 浏览器启动 | 2.57s | 0.51s |
-| 帧就绪判断 | 2 个 RAF + 140ms 固定 sleep | 引擎 `video.settle(t)` |
-| 27 帧固定等待 | 4.2–4.7s | 0（无固定等待） |
-| 整条 QA | — | `tt qa` 4.1s |
-| npm 依赖 | playwright + core，下载约 4.1MB / 落盘约 18.7MB，Node ≥20 | 复用已有 `ws`，Node ≥18 |
-
-在 60–120Hz 下，Playwright 截图方案仅固定等待就需要 4.2–4.7s，已和 Ticktoon Canvas 方案完成整条 QA 的 4.1s 同一量级。全量 `tt ci --deep` 实测中，Ticktoon Canvas 方案仅浏览器启动一项就少约 18s；本机全量 42.2s。QA、stills、snapshot、render 共用同一套本机 Chrome CDP 驱动，无需为自动化框架多装一层壳。
-
-## 实时预览与圈注修改：看到问题，直接标给 Agent
-
-`tt preview --dir my-video` 启动或复用全局唯一的常驻预览服务，由 WorkBuddy 或其他宿主打开内置页面；不会额外启动外部 Chrome。切换工程时原服务直接切换 composition，不另开端口或审片器。改完 storyboard 重新 `tt build`，页面自动刷新。圈注只落盘；导出通过对话发起，预览服务保持运行。
-
-看到问题后，在画面上直接画笔圈注，并在底部圈注坞写一句描述：
-
-1. 点「画笔圈注」暂停在当前帧，画笔画选 / 圈出问题区域；
-2. 写描述，点「完成圈注」进入页面内待发送列表；可以继续跳到其他时间点圈注，也可以删除某条；
-3. 点「发送圈注」：整批 POST 到本地预览服务，写入 `<工程>/annotations/<batch>/`。每条包含描述、时间、命中的 clip，以及三张 PNG：原始帧、纯笔迹、合成后的圈注图；
-4. 发送成功后页面顶部显示 2 秒半透明提示；后续在对话里要求处理时，Agent 先确认数量与逐条摘要，再读图修改，重编译后预览自动刷新。也可以用 `tt annotations` 读最新未处理批次。Agent 打开 `annotatedFrame` 看圈注，结合 `desc` / `t` / `clip` 定位要改的场；
-5. 改 `storyboard.json` → 重新 `build` → 再 `tt preview`。处理完用 `tt annotations --dir my-video --ack <batch-id>` 标记整批已处理。
-
-![在 Ticktoon 审片器中圈注并批量发送](assets/readme/审片-圈注.jpg)
-
-这样“看片—圈注—改稿”闭环里，Agent 不需要从聊天里猜用户指的是哪一帧、哪个元素；圈注和截图就是定位证据。`annotations/` 是用户输入，不写进 `out/`，重编译不会丢；整个链路仍然只改 storyboard，不引入第二个运行时或可视化编辑器。
-
-> 首次预览即使用真实 TTS 轨道；点击播放后同时播放画面、旁白和 BGM。导出直接读取同一份 composition，不再重建音频。
-
-## 手动运行与调试（CLI）
-
-不使用 Agent，或需要单独排查编译、预览、QA 与导出问题时，可以手动运行下面的命令。日常在 WorkBuddy 中创作不需要逐条执行。
-
-```bash
-node platform/cli.mjs new my-video --recipe general              # 建工程
-node platform/cli.mjs build --dir my-video                          # 编译并自动生成真实音轨
-node platform/cli.mjs stills 0.6 3.1 9.4 --dir my-video             # 静帧 + 布局凭据
-node platform/cli.mjs preview --dir my-video --port 5123            # 只读预览
-node platform/cli.mjs annotations --dir my-video                    # 读取预览页发送的圈注批次
-node platform/cli.mjs qa --dir my-video                             # must 门禁 + 12 格联系表
-node platform/cli.mjs det --twice --dir my-video                    # 编译确定性检查
-node platform/cli.mjs export --dir my-video                       # 直接导出当前 composition，不重新构建
-```
-
-`tt` 指 `node platform/cli.mjs`（或 `npm run tt --`）。`storyboard.json` 是唯一需要手写的文件。`out/` 下都是构建产物，不要手改；改完重新 `build`，预览会自动刷新。只在明确需要时导出 MP4，不要求再次确认预览。预览和导出共享同一份 composition 与音轨；storyboard 未改时直接 `tt export`，禁止重复构建音频。导出默认 1× 输出，`--render-scale 2` 是可选超采样画质档。
-
-常用命令：
-
-| 命令                                           | 作用                                                                       |
-| ---------------------------------------------- | -------------------------------------------------------------------------- |
-| `tt recipe list / show <id> / audit`           | 列出 recipe、查看单条契约（mode / template）、审计骨架           |
-| `tt annotations [--wait] [--all] [--ack [id]]` | 读取圈注批次；`--wait` 等待下一批，`--ack` 标记整批已处理                  |
-| `tt lab [--port N]`                            | 启动 Kit 实验室：真实 build + 引擎预览 |
-| `tt ci [--deep]`                               | 全量回归：audit + 双编译确定性；`--deep` 对 code 场景跑 QA（params 跳过） |
-| `tt ci --baseline [--write]`                   | 对比骨架编译指纹；人审后刷新基线                    |
-
-### Kit 实验室
-
-```bash
-# Node 方式
-node platform/cli.mjs lab --port 5199
-
-# npm 方式（lab 是子命令，注意 -- 后有空格）
-npm run tt -- lab --port 5199
-```
-
-启动后可访问：
-
-- `http://127.0.0.1:5199/kit`：Kit Lab，调试公共绘制词法和转场。
-
-未指定 `--port` 时默认使用 5125。
-
-## 文件夹结构
 
 ```text
-ticktoon-skill/
-├── skills/
-│   └── ticktoon/                # 可安装的 skill 本体（`npx skills add` 的安装目标）
-│       ├── SKILL.md             # Agent 入口：路由、闭环、红线
-│       ├── recipes/             # general + 三个 params recipe
-│       │   ├── general/
-│       │   │   ├── recipe.json  # mode: code；无审美 rules / 字幕 / 音频默认值
-│       │   │   ├── recipe.md    # 简短技术边界
-│       │   │   └── skeleton.storyboard.json
-│       │   ├── news-broadcast/
-│       │   │   ├── recipe.json  # mode: params + rules + template 契约
-│       │   │   ├── template.js  # 固定满幅模板：draw(g, p)
-│       │   │   ├── recipe.md
-│       │   │   └── skeleton.storyboard.json
-│       │   └── ...              # bar-race / footage
-│       ├── references/          # 运行时 API 手册：storyboard、scene code、kit
-│       ├── platform/
-│       │   ├── compile/         # schema → resolve → plan → emit → check → assemble
-│       │   ├── inspect/         # stills、probe、qa、det
-│       │   ├── project/         # new、build、audit、regression
-│       │   ├── kit/             # 公共 kit 命名空间 + 字幕样式
-│       │   └── preview/         # 只读预览 + 画笔圈注
-│       ├── scripts/             # render、doctor、auth、snapshot
-│       └── assets/              # 资产 manifest、catalog、checksums（二进制由 ticktoon-assets 恢复）
-├── assets/                      # npm 包 `ticktoon-assets` 的源：字体、BGM、SFX、示例图片
-├── archive/                     # 退出运行时的 code recipes / ref-shots；不注册、不打包
-├── docs/                        # 人类 / 开发文档（不参与运行时）
-└── showcase/                    # GitHub Pages 示例页；不打包进 skill
+把这段本地视频做成 30 秒短片，保留旁白并加逐字字幕。
 ```
 
-## 说明
+## 还能扩展出哪些玩法
 
-- Agent 入口：[`skills/ticktoon/SKILL.md`](skills/ticktoon/SKILL.md)
-- 运行时参考索引：[`skills/ticktoon/references/README.md`](skills/ticktoon/references/README.md)
-- 当前架构：[`docs/ARCHITECTURE.zh-CN.md`](docs/ARCHITECTURE.zh-CN.md)
-- 视觉描述词典（人读参考）：[`docs/style-dictionary.md`](docs/style-dictionary.md)
-- 音频链说明：[`docs/AUDIO.md`](docs/AUDIO.md)
-- Pexels 流水线说明：[`docs/PEXELS-PIPELINE.md`](docs/PEXELS-PIPELINE.md)
-- 引擎、协议与场景 API：[`ticktoon`](https://github.com/ticktoon/ticktoon)
+Skill 是 Ticktoon 的创作扩展层。除了现有三个配方，还可以把外部生成能力、内容来源和栏目流程接进来：
+
+| 方向 | 可以做出的玩法 |
+|---|---|
+| **Seedance / Seedream** | Agent 生成视频片段、首帧、背景或概念图并放入对应 `assets/` 目录，Ticktoon 将其作为视频或图片素材，继续完成排版、字幕、品牌包装、章节和合成。 |
+| **Blender / GLB** | Agent 直接制作产品模型、空间、镜头和动画并打包成 GLB，放入 `assets/glb/`；Ticktoon 把它当作 3D 素材使用，并叠加标题、数据、标注与讲解。 |
+| **更多 TTS / 声音克隆** | Agent 通过其他语音服务或固定音色生成音频，放入 `assets/audio/` 并接入时间轴，为栏目、口播和多语言版本批量制作旁白与字幕。 |
+| **播客与长音频** | 从播客或访谈中提取章节、金句和字幕，生成竖屏切片、声波动画、章节卡片和数据视觉。 |
+| **更多素材 Provider** | 接入图像、视频、字体、音乐和音效库，保留缓存、来源与授权信息。 |
+| **内容工作流** | 选题、脚本、分镜、批量参数、多版本输出和人工圈注可以串成固定的 Agent 流程。 |
+| **新的固定配方** | 把成熟栏目包装成参数化模板，例如课程要点、产品发布、财经榜单、赛事快报、书籍解读或播客切片。 |
+
+这些玩法的共同点是：Agent 负责生成或准备素材，并把文件放进项目的 `assets/` 对应目录；Ticktoon 通过统一的资源声明和时间轴直接使用，不需要额外的“导入”步骤。以上是推荐的扩展方向，不代表当前已经内置所有 Provider。接入时应作为独立的素材 Provider、TTS 适配器或 recipe，不需要改动 Ticktoon 引擎。
+
+## 写一个自己的固定配方
+
+一个新 recipe 可以理解为：
+
+```text
+参数 schema + 固定 TypeScript 模板 + 可选素材 / 音频 / 字幕规则
+```
+
+Agent 只负责填写和校验参数，生成器输出标准 Ticktoon 项目。这样既能保留稳定的视觉与节奏，也能让同一栏目批量替换文案、数据、配音和素材。
+
+适合做成 recipe 的内容通常具备：
+
+- 固定画幅、版式和转场节奏；
+- 明确的参数字段和长度限制；
+- 可重复使用的字体、背景、组件和声音；
+- 只替换内容，不需要每次重新设计画面。
+
+需要更自由的表达时，随时回到普通 Ticktoon 项目，直接编写 `film.ts` 和 `scenes/`。
+
+## 与 Ticktoon 引擎的分工
+
+| 组件 | 职责 |
+|---|---|
+| **Ticktoon 引擎** | `tick(frame)`、Canvas / Three.js、资源与音频、工作台、截图、圈注和 MP4 编码 |
+| **Ticktoon Skill** | Agent 路由、参数与素材准备、TTS、recipe、栏目工作流和更多创作扩展 |
+
+生成结果始终是标准 Ticktoon 项目，因此可以继续使用引擎的检查、预览、诊断和导出能力。
+
+## 凭证与素材安全
+
+Pexels 和 Volc 等 Provider 的 Key 只从环境变量或本地安全配置读取，不写入 `recipe.json`、视频项目、日志或对话。缺少 Key 时，由用户自行在终端配置；素材下载保留来源、作者和授权信息。
 
 ## 许可证
 
-Ticktoon Skill 采用 [Apache License 2.0](LICENSE)。Ticktoon 引擎同样采用 Apache-2.0。
+Apache-2.0，详见 [LICENSE](LICENSE)。
