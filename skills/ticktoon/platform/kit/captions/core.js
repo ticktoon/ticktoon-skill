@@ -77,10 +77,30 @@
       chars = [];
       width = 0;
     };
+    /**
+     * 换行回退：西文在空格处断，别把单词劈成两半。
+     * 行内没有空格（中文、日文、连续无空格串）时返回 false，退回逐字硬断的老行为。
+     * 被挪到下一行的字符保留原时间戳，逐字出现的节奏不变。
+     */
+    const wrapAtSpace = () => {
+      let cut = -1;
+      for (let i = chars.length - 1; i > 0; i -= 1) {
+        if (/^\s$/.test(chars[i].text)) { cut = i; break; }
+      }
+      if (cut < 0) return false;
+      const carry = chars.splice(cut + 1);
+      while (chars.length && /^\s$/.test(chars[chars.length - 1].text)) chars.pop();
+      // 空格前一个字都没有时不能推出空行，交给逐字硬断。
+      if (!chars.length) { chars = []; width = 0; return false; }
+      flush();
+      chars = carry;
+      width = carry.reduce((sum, ch) => sum + ch.w, 0);
+      return true;
+    };
     for (const source of timeline(cue)) {
       if (source.text === '\n') { flush(); continue; }
       const ch = { ...source, w: ctx.measureText(source.text).width };
-      if (chars.length && width + ch.w > maxWidth) flush();
+      if (chars.length && width + ch.w > maxWidth) wrapAtSpace() || flush();
       if (!chars.length && /^\s$/.test(ch.text)) continue;
       chars.push(ch);
       width += ch.w;

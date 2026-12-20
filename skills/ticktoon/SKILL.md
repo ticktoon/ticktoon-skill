@@ -78,7 +78,7 @@ node "$SKILL_DIR/platform/cli.mjs" recipe show <id>
 
 当前配方：
 
-- `news-broadcast`：竖版突发新闻卡，无旁白。
+- `news-broadcast`：竖版突发新闻卡，无旁白；`source` 写整串（含「消息来源：」/`SOURCE: ` 前缀）。
 - `bar-race`：竖版竞速排行榜，无旁白。
 - `footage`：横版本地/Pexels 实拍、压屏短句、旁白和逐字字幕。
 

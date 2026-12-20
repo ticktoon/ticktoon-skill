@@ -8,6 +8,7 @@ node "$SKILL_DIR/platform/cli.mjs" assets fetch --project <dir> --provider pexel
 ```
 
 - `src` 写 `pexels:<英文查询>`，也可以按 `meta.assets.queriesEn` 的顺序查询。
+- 自动选片是「够长里最短的那条」，不保证画面配得上文案。挑好某一条后写 `pexels:<英文查询>#<id>`（id 是 Pexels 视频 id，例如 `pexels:cleanroom corridor#9574012`），查询只用于日志与 manifest，实际下载的就是这一条；时长不够窗口会直接报错，不会替你换片。
 - 先用 `node "$SKILL_DIR/scripts/auth.mjs"` 检查 `PEXELS_API_KEY`；缺失时由用户自行执行 `node "$SKILL_DIR/scripts/auth.mjs" set PEXELS_API_KEY <key>`，不要把 key 发到对话或写进 `recipe.json`。环境变量 `PEXELS_API_KEY` 优先。
 - 凭证只走 `PEXELS_API_KEY` 或 `~/.dh-video/credentials.json`；不要写进 `recipe.json`、生成项目或任务目录。
 - 下载落在 `<工程>/out/media/pexels-<id>.mp4`，`recipe.json` 的 `params.src` 回写为相对项目根目录的 `out/media/pexels-<id>.mp4`；同 ID 文件命中缓存，不重复下载。

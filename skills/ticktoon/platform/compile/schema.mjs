@@ -28,7 +28,7 @@ import { normalizeTransitionPreset } from './transitions.mjs';
 export const MAX_CODE_CHARS = 50_000;
 
 export const SCENE_KEYS = ['id', 'narration', 'duration', 'targetDuration', 'camera', 'setup', 'code', 'params', 'resources', 'note', 'transition', 'sfx'];
-export const ROOT_KEYS = ['recipe', 'format', 'meta', 'scenes', 'uses'];
+export const ROOT_KEYS = ['recipe', 'format', 'meta', 'scenes', 'uses', 'voice'];
 export const SUPPORTED_FORMATS = [
   { w: 1920, h: 1080, fps: 30 },
   { w: 1080, h: 1920, fps: 30 },
@@ -581,6 +581,14 @@ export function normalizeStoryboard(input, catalog, captionOverride = null) {
     if (!isPlainObject(input.meta)) bag.error('META_TYPE', 'meta', 'meta 必须是对象');
     else out.meta = input.meta;
   }
+  // --- voice ---
+  // 旁白音色：edge 写 ShortName（如 en-US-AndrewNeural），留空则用 provider 默认。
+  // 不写就是中文默认音色，所以英文旁白必须在 recipe.json 顶层声明。
+  if (input.voice !== undefined) {
+    if (typeof input.voice !== 'string') bag.error('VOICE_TYPE', 'voice', 'voice 必须是字符串');
+    else if (input.voice.trim()) out.voice = input.voice.trim();
+  }
+
   // --- scenes ---
   if (!Array.isArray(input.scenes) || !input.scenes.length) {
     bag.error('SCENES_EMPTY', 'scenes', 'scenes 必须是非空数组');

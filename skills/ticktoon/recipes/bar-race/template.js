@@ -55,11 +55,12 @@ const fitFont = (ctx, text, key, desired, maxWidth, fonts, min = 16) => {
   }
   return font(fonts, min, key);
 };
-const fmt = (value) => {
+// 单位由 unit 参数给出（中文「亿」、英文 "bn"），模板不再写死后缀。
+const fmt = (value, unit) => {
   const n = Math.max(0, Number(value) || 0);
-  return `${n.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1').replace(/\B(?=(\d{3})+(?!\d))/g, ',')}亿`;
+  return `${n.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1').replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${unit}`;
 };
-const fmtAxis = (value) => `${Math.round(value).toLocaleString('en-US')}亿`;
+const fmtAxis = (value, unit) => `${Math.round(value).toLocaleString('en-US')}${unit}`;
 
 function paintBackground(ctx, W, H, t, a) {
   ctx.save();
@@ -151,6 +152,8 @@ function paintBanner(ctx, title, t, fonts, W, H) {
 function paintBars(ctx, p, g, fonts, W, H) {
   const items = Array.isArray(p.items) ? p.items : [];
   if (!items.length) return;
+  // 单位只负责拼在数字后面；写什么由参数决定，空串表示不显示。
+  const unit = p.unit === undefined ? '亿' : String(p.unit);
   const t = g.t;
   const duration = Math.max(0.1, g.dur - 1.4);
   const q = ease.inOutCubic(clamp01((t - 0.6) / duration));
@@ -188,9 +191,9 @@ function paintBars(ctx, p, g, fonts, W, H) {
   // 名称列和数值列按整组最长文本预留，避免换数时挤压条形或越出右边界。
   ctx.save();
   ctx.font = font(fonts, labelSize, 'sans-400').css;
-  const labelW = Math.min(180, Math.max(64, ...items.map((item) => textWidth(ctx, String(item.label)))));
+  const labelW = Math.min(210, Math.max(64, ...items.map((item) => textWidth(ctx, String(item.label)))));
   ctx.font = font(fonts, valueSize, 'sans-400').css;
-  const valueW = Math.max(72, ...items.map((item) => textWidth(ctx, fmt(item.end))));
+  const valueW = Math.max(72, ...items.map((item) => textWidth(ctx, fmt(item.end, unit))));
   ctx.restore();
   const x = 42 + labelW + 18;
   const maxBar = Math.max(120, W - x - valueW - 54);
@@ -217,7 +220,7 @@ function paintBars(ctx, p, g, fonts, W, H) {
     ctx.textAlign = 'left';
     ctx.fillText(String(item.label), 42, y + 1);
     ctx.font = font(fonts, valueSize, 'sans-400').css;
-    ctx.fillText(fmt(value), x + width + 14, y + 1);
+    ctx.fillText(fmt(value, unit), x + width + 14, y + 1);
   }
   ctx.restore();
 
@@ -235,7 +238,7 @@ function paintBars(ctx, p, g, fonts, W, H) {
   ctx.textAlign = 'center';
   for (let i = 0; i <= 4; i += 1) {
     const tx = x + (axisRight - x) * i / 4;
-    ctx.fillText(fmtAxis(maxValue * i / 4), tx, axisY + 46);
+    ctx.fillText(fmtAxis(maxValue * i / 4, unit), tx, axisY + 46);
   }
   ctx.restore();
 
@@ -268,7 +271,7 @@ function draw(g, p) {
   const t = g.t;
   ctx.save();
   paintBackground(ctx, W, H, t, 1);
-  const bannerBottom = paintBanner(ctx, String(p.title || '竞速排行榜'), t, fonts, W, H);
+  const bannerBottom = paintBanner(ctx, String(p.title || ''), t, fonts, W, H);
   ctx.font = fitFont(ctx, String(p.source || ''), 'sans-400', 28, W * 0.84, fonts, 18).css;
   ctx.fillStyle = C.muted;
   ctx.textAlign = 'center';

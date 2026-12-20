@@ -2,7 +2,7 @@
  * news-broadcast 模板 —— 固定突发新闻模板。
  *
  * 版面来自已审阅的旧模板：径向蓝底、世界地图、120px 网格与十条种子流动线；
- * 文字只保留 title / content / source / brand（可选）四个动态字段。背景画法
+ * 文字只保留 title / content / source / brand 四个动态字段。背景画法
  * 收在 TT.newsBg，其他新闻配方声明同一张地图资源即可复用。
  */
   const { font, clamp01, ease } = TT;
@@ -107,12 +107,6 @@
     });
   }
 
-  function sourceText(raw) {
-    const value = String(raw || '').trim();
-    if (!value) return '';
-    return value.startsWith('消息来源：') ? value : `消息来源：${value}`;
-  }
-
 function draw(g, p) {
     const { ctx, W, H, fonts } = g;
     const t = g.t;
@@ -177,15 +171,16 @@ function draw(g, p) {
     }
 
     // 来源：红底徽标，右缘不动，按字号向左扩宽；文字按真实墨迹上下居中。
-    const sourceLabel = sourceText(p.source);
+    // 整串（含「消息来源：」这类前缀）都由 source 给出，模板不再拼前缀。
+    const sourceLine = String(p.source || '').trim();
     let sourceBadge = null;
-    if (sourceLabel) {
+    if (sourceLine) {
       const padX = 12 * S;
       const padY = 6 * S;
       const maxBadgeW = sourceBox.x + sourceBox.w - 0.055 * W;
-      const sourceFont = fitBox(ctx, [sourceLabel], 'WenYuanSerifSC-Bold', SOURCE_SIZE * S,
+      const sourceFont = fitBox(ctx, [sourceLine], 'WenYuanSerifSC-Bold', SOURCE_SIZE * S,
         maxBadgeW - padX * 2, sourceBox.h - padY * 2, fonts, 16, 0, 0);
-      const sourceTextW = lineWidth(ctx, sourceLabel);
+      const sourceTextW = lineWidth(ctx, sourceLine);
       sourceBadge = {
         x: sourceBox.x + sourceBox.w - Math.max(sourceBox.w, sourceTextW + padX * 2),
         w: Math.max(sourceBox.w, sourceTextW + padX * 2),
@@ -197,8 +192,8 @@ function draw(g, p) {
       ctx.fillRect(sourceBadge.x, sourceBox.y, sourceBadge.w, sourceBox.h);
       ctx.fillStyle = WHITE;
       setShadow(ctx, S, false);
-      ctx.fillText(sourceLabel, sourceBadge.x + sourceBadge.w / 2,
-        inkBaseline(ctx, sourceLabel, sourceBox.y + sourceBox.h / 2, sourceFont));
+      ctx.fillText(sourceLine, sourceBadge.x + sourceBadge.w / 2,
+        inkBaseline(ctx, sourceLine, sourceBox.y + sourceBox.h / 2, sourceFont));
       ctx.restore();
     }
 
@@ -312,9 +307,9 @@ function draw(g, p) {
       sourceBadge ? sourceBadge.x + sourceBadge.w : -Infinity,
       brand ? brandBox.x + brandBox.w : -Infinity);
     const inkTop = Math.min(bodyTop, titleLines.length ? titleBox.y : Infinity,
-      sourceLabel ? sourceBox.y : Infinity);
+      sourceLine ? sourceBox.y : Infinity);
     const inkBottom = Math.max(
-      sourceLabel ? sourceBox.y + sourceBox.h : -Infinity,
+      sourceLine ? sourceBox.y + sourceBox.h : -Infinity,
       bodyBottom,
       titleLines.length ? titleBox.y + titleSpanH : -Infinity,
       brand ? brandBox.y + brandBox.h : -Infinity,
