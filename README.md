@@ -24,19 +24,20 @@
   </p>
 
   <p>
-    <a href="https://ticktoon.github.io/ticktoon/homepage/"><strong>Ticktoon homepage</strong></a>
+    <a href="https://ticktoon.github.io/"><img alt="Watch films in the Ticktoon gallery" src="https://img.shields.io/badge/Watch_Films-Open_Gallery-ff6a3d?style=for-the-badge"></a>
+    <a href="#quick-start"><img alt="Get started with Ticktoon Skill" src="https://img.shields.io/badge/Start_Creating-Quick_Start-27C9A5?style=for-the-badge"></a>
   </p>
 </div>
 
 <br>
 
 <p align="center">
-  <a href="https://ticktoon.github.io/ticktoon/homepage/">
-    <img src="https://raw.githubusercontent.com/ticktoon/ticktoon/main/assets/ticktoon_studio.jpg" alt="Ticktoon workbench" width="100%">
+  <a href="https://ticktoon.github.io/">
+    <img src="assets/readme/gallery-home.jpg" alt="Ticktoon gallery homepage with live film previews" width="100%">
   </a>
 </p>
 
-<p align="center"><sub>Ticktoon workbench: preview, timeline, annotations, and export</sub></p>
+<p align="center"><sub>Explore live films, inspect the TypeScript behind each scene, and open the full gallery at <a href="https://ticktoon.github.io/">ticktoon.github.io</a>.</sub></p>
 
 ## Quick start
 
@@ -53,6 +54,12 @@ Use Ticktoon to make a 20-second product launch film with a deep-blue tech direc
 ```
 
 The agent creates the project, authors the visuals, prepares narration and media, and opens the Ticktoon workbench. Review the result, leave annotations, and ask the agent to export MP4 when ready.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ticktoon/ticktoon/main/assets/ticktoon_studio.jpg" alt="Ticktoon workbench" width="100%">
+</p>
+
+<p align="center"><sub>Ticktoon workbench: preview, timeline, annotations, and export</sub></p>
 
 ## What it does today
 
