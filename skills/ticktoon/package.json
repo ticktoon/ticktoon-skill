@@ -26,7 +26,7 @@
     "eslint-scope": "^8.4.0",
     "globals": "^16.5.0",
     "msedge-tts": "^2.1.1",
-    "ticktoon": "3.0.5",
+    "ticktoon": "3.0.6",
     "ticktoon-assets": "^1.0.0",
     "ws": "^8.22.0"
   }
