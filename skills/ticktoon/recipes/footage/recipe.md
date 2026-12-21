@@ -39,7 +39,7 @@ tt assets fetch --dir <dir>
 tt generate --dir <dir>
 ```
 
-`assets fetch` 会把下载视频缓存到 `out/media/`，将 `params.src` 改写为项目相对路径，并保存作者、原页、授权和下载地址清单。生成器再把视频复制到标准 `assets/video/` 并写入 3.0 资源声明。
+`assets fetch` 会把下载视频临时缓存到 `out/media/`，将 `params.src` 改写为项目相对路径，并把作者、原页、授权和下载地址清单保存到 `assets/video/pexels-manifest.json`。生成器再把视频复制到标准 `assets/video/`、写入 3.0 资源声明，并把 `recipe.json` 的 `params.src` 规范化为 `assets/video/...`。因此生成成功后 `out/media/` 可以删除，再次 `generate` 不再依赖它。
 
 自动选片是「够长里最短的那条」，不一定配得上文案。检索的预览图看过、认定某一条之后，把 `src` 写成 `pexels:<英文查询>#<id>` 锁定它（例如 `pexels:cleanroom corridor#9574012`）；同样会走下载、缓存、manifest 与署名回填。
 

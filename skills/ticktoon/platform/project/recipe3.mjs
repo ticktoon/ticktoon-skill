@@ -20,6 +20,7 @@ import { planStoryboard } from '../compile/plan.mjs';
 import { Bag } from '../compile/diag.mjs';
 import { createTts } from '../compile/tts.mjs';
 import { ENGINE_SPEC } from '../engine-spec.mjs';
+import { installVideos } from './video-assets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SCHEMA_VERSION = 1;
@@ -185,31 +186,6 @@ function installDeclaredResources({ dir, entry, catalog }) {
     }
   }
   return resources;
-}
-
-function installVideos({ dir, planned }) {
-  const videos = [];
-  planned.scenes.forEach((scene, index) => {
-    if (!scene.params?.src) return;
-    const source = String(scene.params.src);
-    if (source.startsWith('pexels:') || /^https?:/i.test(source)) {
-      throw new Error(`场景 ${index + 1} 的视频尚未本地化；请先运行 tt assets fetch，或把 params.src 改为本地文件`);
-    }
-    const absolute = path.isAbsolute(source) ? source : path.join(dir, source);
-    if (!existsSync(absolute)) throw new Error(`视频素材不存在：${source}`);
-    const name = `footage-${String(index + 1).padStart(2, '0')}`;
-    const ext = path.extname(absolute) || '.mp4';
-    const relative = `assets/video/${name}${ext}`;
-    const destination = path.join(dir, relative);
-    copyAsset(absolute, destination);
-    videos.push({
-      name,
-      relative,
-      sourceStart: Math.max(0, Number(scene.params.start) || 0),
-    });
-    scene.params.src = name;
-  });
-  return videos;
 }
 
 function installAudio({ dir, planned, resolved }) {
@@ -526,7 +502,7 @@ export async function generateRecipeProject({ dir }) {
   installKit(dir);
   installTemplate(dir, entry);
   const resources = installDeclaredResources({ dir, entry, catalog });
-  const videos = installVideos({ dir, planned });
+  const videos = installVideos({ dir, planned, doc: prepared.doc });
   for (const video of videos) {
     resources.push({ type: 'video', name: video.name, src: video.relative });
   }
@@ -549,6 +525,8 @@ export async function generateRecipeProject({ dir }) {
   // Refresh ticktoon.resources.d.ts and generated package scripts without
   // overwriting film.ts, scenes, ticktoon.json or timeline.json.
   await initProject(dir, { template: 'starter', install: false });
+  // Persist normalized assets only after the rest of generation succeeds.
+  writeJson(path.join(dir, 'recipe.json'), prepared.doc);
 
   return {
     id: entry.id,

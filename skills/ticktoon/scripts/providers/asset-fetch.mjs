@@ -8,7 +8,8 @@
  * 也可在 meta.assets.queriesEn 中按带 src 的 params 场顺序给出英文查询。
  *
  * 下载后的 src 是相对于项目根目录的 `out/media/pexels-<id>.mp4`；
- * 同目录的 pexels-manifest.json 永久保留作者、原页、授权与下载地址。
+ * 生成成功后 recipe.json 会规范化到 assets/video，out/media 即可删除。
+ * 作者、原页、授权与下载地址长期保存在 assets/video/pexels-manifest.json。
  */
 import { createWriteStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
@@ -87,7 +88,7 @@ export async function fetchProjectAssets({
   const recipeDoc = JSON.parse(readFileSync(recipePath, 'utf-8'));
   const requests = requestsFrom(recipeDoc);
   const mediaDir = path.join(dir, 'out', 'media');
-  const manifestPath = path.join(mediaDir, 'pexels-manifest.json');
+  const manifestPath = path.join(dir, 'assets', 'video', 'pexels-manifest.json');
   const manifest = readManifest(manifestPath);
 
   if (!requests.length) {
@@ -177,6 +178,7 @@ export async function fetchProjectAssets({
     records,
   };
   if (provider === 'pexels') {
+    await mkdir(path.dirname(manifestPath), { recursive: true });
     await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   }
   const temporary = `${recipePath}.tmp-${process.pid}`;
