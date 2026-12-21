@@ -23,17 +23,15 @@
     <a href="https://github.com/ticktoon/ticktoon-skill/blob/develop/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-27C9A5?style=flat-square"></a>
   </p>
 
-  <p>
-    <a href="https://ticktoon.github.io/"><img alt="观看 Ticktoon 影片作品集" src="https://img.shields.io/badge/%E8%A7%82%E7%9C%8B%E5%BD%B1%E7%89%87-%E6%89%93%E5%BC%80%E4%BD%9C%E5%93%81%E9%9B%86-ff6a3d?style=for-the-badge"></a>
-    <a href="#快速开始"><img alt="开始使用 Ticktoon Skill" src="https://img.shields.io/badge/%E5%BC%80%E5%A7%8B%E5%88%9B%E4%BD%9C-%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B-27C9A5?style=for-the-badge"></a>
-  </p>
 </div>
 
 <br>
 
+## 案例作品
+
 <p align="center">
   <a href="https://ticktoon.github.io/">
-    <img src="assets/readme/gallery-home.jpg" alt="Ticktoon 影片作品集主页与实时预览" width="100%">
+    <img src="assets/readme/gallery-showcase.jpg" alt="Ticktoon 影片作品集主页与实时预览" width="100%">
   </a>
 </p>
 

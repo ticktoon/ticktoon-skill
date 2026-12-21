@@ -23,17 +23,15 @@
     <a href="https://github.com/ticktoon/ticktoon-skill/blob/develop/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-27C9A5?style=flat-square"></a>
   </p>
 
-  <p>
-    <a href="https://ticktoon.github.io/"><img alt="Watch films in the Ticktoon gallery" src="https://img.shields.io/badge/Watch_Films-Open_Gallery-ff6a3d?style=for-the-badge"></a>
-    <a href="#quick-start"><img alt="Get started with Ticktoon Skill" src="https://img.shields.io/badge/Start_Creating-Quick_Start-27C9A5?style=for-the-badge"></a>
-  </p>
 </div>
 
 <br>
 
+## Showcase
+
 <p align="center">
   <a href="https://ticktoon.github.io/">
-    <img src="assets/readme/gallery-home.jpg" alt="Ticktoon gallery homepage with live film previews" width="100%">
+    <img src="assets/readme/gallery-showcase.jpg" alt="Ticktoon gallery homepage with live film previews" width="100%">
   </a>
 </p>
 
