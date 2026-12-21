@@ -39,8 +39,17 @@ function splitToPieces(text, maxWidth, captionPx) {
       let line = '';
       for (const ch of chunk) {
         if (line && width(line + ch) > maxWidth) {
-          pieces.push(line.trim());
-          line = ch;
+          // 西文优先在空格处断：把最后一个空格之后的整词带到下一条，
+          // 别出现「the crane」/「s waiting」这种把单词劈成两半的字幕。
+          // 行内没有空格（中文、连续无空格串）才退回逐字硬断。
+          const cut = line.lastIndexOf(' ');
+          if (cut > 0) {
+            pieces.push(line.slice(0, cut).trim());
+            line = line.slice(cut + 1) + ch;
+          } else {
+            pieces.push(line.trim());
+            line = ch;
+          }
         } else {
           line += ch;
         }

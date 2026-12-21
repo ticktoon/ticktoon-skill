@@ -3,10 +3,13 @@
  *
  * 查询写法（推荐）：
  *   { "params": { "src": "pexels:night city traffic", ... } }
+ * 锁定具体片段（检索结果里挑好了某一条）：
+ *   { "params": { "src": "pexels:night city traffic#12345678", ... } }
  * 也可在 meta.assets.queriesEn 中按带 src 的 params 场顺序给出英文查询。
  *
  * 下载后的 src 是相对于项目根目录的 `out/media/pexels-<id>.mp4`；
- * 同目录的 pexels-manifest.json 永久保留作者、原页、授权与下载地址。
+ * 生成成功后 recipe.json 会规范化到 assets/video，out/media 即可删除。
+ * 作者、原页、授权与下载地址长期保存在 assets/video/pexels-manifest.json。
  */
 import { createWriteStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
@@ -27,12 +30,15 @@ function requestsFrom(recipeDoc) {
     const inline = src.startsWith('pexels:') ? src.slice('pexels:'.length).trim() : '';
     const useConfigured = !inline && configured.length > 0;
     if (!inline && !useConfigured) return;
-    const query = inline || configured[configuredIndex++];
-    if (!query) return;
+    const raw = inline || configured[configuredIndex++];
+    if (!raw) return;
+    // `pexels:<英文查询>#<id>`：查询只用于日志与 manifest，id 表示「就要这一条」。
+    const pinned = /#(\d+)\s*$/.exec(String(raw));
+    const query = pinned ? String(raw).slice(0, pinned.index).trim() : String(raw);
     const fallbackDuration = recipeDoc.meta?.assets?.segmentDuration || 6;
     const duration = Number(params.dur || scene.duration || fallbackDuration);
     if (!(duration > 0)) throw new Error(`${scene.id}.template 的素材窗口不是正数`);
-    requests.push({ sceneIndex, sceneId: scene.id, query: String(query), duration });
+    requests.push({ sceneIndex, sceneId: scene.id, query, pinnedId: pinned ? pinned[1] : null, duration });
   });
   if (configured.length > configuredIndex) {
     throw new Error(`meta.assets 声明了 ${configured.length} 个查询，但只匹配到 ${configuredIndex} 个带 src 的 params 场`);
@@ -82,7 +88,7 @@ export async function fetchProjectAssets({
   const recipeDoc = JSON.parse(readFileSync(recipePath, 'utf-8'));
   const requests = requestsFrom(recipeDoc);
   const mediaDir = path.join(dir, 'out', 'media');
-  const manifestPath = path.join(mediaDir, 'pexels-manifest.json');
+  const manifestPath = path.join(dir, 'assets', 'video', 'pexels-manifest.json');
   const manifest = readManifest(manifestPath);
 
   if (!requests.length) {
@@ -98,6 +104,7 @@ export async function fetchProjectAssets({
     queriesEn: requests.map((item) => item.query),
     totalSeconds: requests.reduce((sum, item) => sum + item.duration, 0),
     durations: requests.map((item) => item.duration),
+    pinnedIds: requests.map((item) => item.pinnedId),
     provider,
     orientation: recipeDoc.meta?.assets?.orientation || orientation,
     strict: true,
@@ -171,6 +178,7 @@ export async function fetchProjectAssets({
     records,
   };
   if (provider === 'pexels') {
+    await mkdir(path.dirname(manifestPath), { recursive: true });
     await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   }
   const temporary = `${recipePath}.tmp-${process.pid}`;

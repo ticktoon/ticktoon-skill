@@ -24,19 +24,20 @@
   </p>
 
   <p>
-    <a href="https://ticktoon.github.io/ticktoon/homepage/"><strong>Ticktoon 主页</strong></a>
+    <a href="https://ticktoon.github.io/"><img alt="观看 Ticktoon 影片作品集" src="https://img.shields.io/badge/%E8%A7%82%E7%9C%8B%E5%BD%B1%E7%89%87-%E6%89%93%E5%BC%80%E4%BD%9C%E5%93%81%E9%9B%86-ff6a3d?style=for-the-badge"></a>
+    <a href="#快速开始"><img alt="开始使用 Ticktoon Skill" src="https://img.shields.io/badge/%E5%BC%80%E5%A7%8B%E5%88%9B%E4%BD%9C-%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B-27C9A5?style=for-the-badge"></a>
   </p>
 </div>
 
 <br>
 
 <p align="center">
-  <a href="https://ticktoon.github.io/ticktoon/homepage/">
-    <img src="https://raw.githubusercontent.com/ticktoon/ticktoon/main/assets/ticktoon_studio.jpg" alt="Ticktoon 工作台" width="100%">
+  <a href="https://ticktoon.github.io/">
+    <img src="assets/readme/gallery-home.jpg" alt="Ticktoon 影片作品集主页与实时预览" width="100%">
   </a>
 </p>
 
-<p align="center"><sub>Ticktoon 工作台：预览、时间轴、圈注与导出</sub></p>
+<p align="center"><sub>在 <a href="https://ticktoon.github.io/">ticktoon.github.io</a> 观看实时渲染的影片，并查看每个场景背后的 TypeScript 源码。</sub></p>
 
 ## 快速开始
 
@@ -53,6 +54,12 @@ npx skills add ticktoon/ticktoon-skill
 ```
 
 Agent 会创建项目、编写画面、准备旁白和素材，并打开 Ticktoon 工作台。你只需继续提修改意见、预览和圈注，确认后再让 Agent 导出 MP4。
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ticktoon/ticktoon/main/assets/ticktoon_studio.jpg" alt="Ticktoon 工作台" width="100%">
+</p>
+
+<p align="center"><sub>Ticktoon 工作台：预览、时间轴、圈注与导出</sub></p>
 
 ## 现在可以做什么
 

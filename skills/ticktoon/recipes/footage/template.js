@@ -33,6 +33,7 @@ function draw(g, p) {
     shade.addColorStop(1, 'rgba(5,8,12,0.96)');
     ctx.fillStyle = shade;
     ctx.fillRect(0, H * 0.28, W, H * 0.72);
+    // 顶部只做一层很轻的压暗，够章节名落住就行——压太重会像给画面戴了个黑帽檐。
     const topShade = ctx.createLinearGradient(0, 0, 0, H * 0.24);
     topShade.addColorStop(0, 'rgba(5,8,12,0.52)');
     topShade.addColorStop(1, 'rgba(5,8,12,0)');
@@ -53,9 +54,6 @@ function draw(g, p) {
     ctx.fillRect(gutterX, H * 0.105 - body.ascent, lineW, body.ascent + body.descent);
     ctx.fillStyle = ink;
     TT.text(ctx, String(p.kicker || ''), lineRight + 22, H * 0.105, Math.round(W * 0.014), { font: body.css, color: ink, fontKey: 'sans-400' });
-    ctx.textAlign = 'right';
-    ctx.fillStyle = muted;
-    ctx.fillText('REAL FOOTAGE  /  PEXELS', W - margin, H * 0.105);
 
     // 文案可用宽 = 竖线右缘 + 0.6em 安全间距 → 右边距；按剩余宽度 CJK 感知折行，
     // 三行放不下就缩字号重排（下限 44px），而不是把字压到竖线上。
@@ -94,7 +92,7 @@ function draw(g, p) {
     });
 
     ctx.save();
-    // 显式回到 left：上方 REAL FOOTAGE 把 textAlign 改成了 right，泄漏会让整组文案右对齐压上竖线。
+    // 显式回到 left：kicker 含 TT.text 调用，别让上文的对齐状态泄漏到整组压屏文案上。
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = accent;
@@ -109,12 +107,15 @@ function draw(g, p) {
     });
     ctx.restore();
 
-    ctx.font = body.css;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = muted;
-    ctx.fillText(String(p.credit || 'Pexels'), margin, H * 0.745);
-    ctx.textAlign = 'right';
-    ctx.fillText('真实影像，自有力量', W - margin, H * 0.745);
+    // 署名只画 credit：素材是谁的就写谁，模板不再写死 "REAL FOOTAGE / PEXELS"，
+    // 也不塞固定 slogan——中文片、英文片、本地素材各自写自己的那一行。
+    const credit = String(p.credit || '').trim();
+    if (credit) {
+      ctx.font = body.css;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = muted;
+      ctx.fillText(credit, margin, H * 0.745);
+    }
     ctx.fillStyle = accent;
     ctx.fillRect(margin, H * 0.77, W - margin * 2, 2);
 

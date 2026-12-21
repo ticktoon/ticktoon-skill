@@ -120,7 +120,7 @@ async function cmdNew() {
   }
   if (result.mode === 'film') {
     console.log(`已创建 Ticktoon 3.0 项目 ${result.dir}`);
-    console.log('下一步：阅读项目内 AGENTS.md，编辑 film.ts / scenes/');
+    console.log('下一步：先读契约 node_modules/ticktoon/docs/AGENTS.md，再编辑 film.ts / scenes/');
     console.log(`检查：cd ${target} && npm run check`);
     console.log(`预览：cd ${target} && npx ticktoon workbench`);
     return;

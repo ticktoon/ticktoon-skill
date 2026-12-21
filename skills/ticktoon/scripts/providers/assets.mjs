@@ -24,11 +24,11 @@ export const PEXELS_LICENSE = {
 
 export async function pickSegments({
   tags, totalSeconds, provider = 'pexels', queriesEn,
-  durations, orientation = 'landscape', strict = true,
+  durations, orientation = 'landscape', strict = true, pinnedIds = null,
 }) {
   if (!tags?.length) return [];
   if (provider === 'pexels') {
-    return pickPexels(queriesEn?.length ? queriesEn : tags, totalSeconds, { durations, orientation, strict });
+    return pickPexels(queriesEn?.length ? queriesEn : tags, totalSeconds, { durations, orientation, strict, pinnedIds });
   }
   throw new Error(`未知素材 provider: ${provider}（可选 ${ASSETS_PROVIDERS.join('/')}）`);
 }
@@ -53,7 +53,52 @@ function startTimes(windows) {
 }
 
 // ---------------- pexels ----------------
-async function pickPexels(queries, total, { durations, orientation, strict }) {
+
+/** 按 id 读单条素材（`pexels:<查询>#<id>` 锁定片段时用）。 */
+async function fetchVideoById(id, key) {
+  let res;
+  try {
+    res = await fetch(`${PEXELS_API.replace('/search', '')}/videos/${encodeURIComponent(id)}`, {
+      headers: { Authorization: key },
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch (error) {
+    throw new Error(`Pexels 读取 #${id} 网络失败：${error?.cause?.code || error.message}`);
+  }
+  if (!res.ok) throw new Error(`Pexels 读取 #${id} HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return res.json();
+}
+
+/** 把一个 Pexels 视频对象收敛成候选；方向不符或没有可用文件时返回 null。 */
+function candidateOf(v, query, orientation) {
+  const files = (v.video_files ?? []).filter((f) => {
+    if (!f.link) return false;
+    const w = f.width ?? 0;
+    const h = f.height ?? 0;
+    if (orientation === 'portrait') return h > w;
+    if (orientation === 'square') return w === h;
+    return w >= h;
+  });
+  const target = orientation === 'portrait' ? 1080 : 1920;
+  const file = files.sort((a, b) => Math.abs((a.width ?? 0) - target) - Math.abs((b.width ?? 0) - target))[0];
+  if (!file) return null;
+  return {
+    provider: 'pexels',
+    id: v.id,
+    query,
+    duration: v.duration,
+    link: file.link,
+    image: v.image ?? '',
+    width: file.width ?? null,
+    height: file.height ?? null,
+    fps: file.fps ?? null,
+    fileType: file.file_type ?? null,
+    author: v.user?.name || 'Unknown',
+    authorUrl: v.user?.url || '',
+    sourceUrl: v.url || `https://www.pexels.com/video/${v.id}/`,
+  };
+}
+async function pickPexels(queries, total, { durations, orientation, strict, pinnedIds = null }) {
   const key = getCredential('PEXELS_API_KEY');
   if (!key) throw new Error('pexels provider 需要 PEXELS_API_KEY（node scripts/auth.mjs set PEXELS_API_KEY <key>）');
   if (!['landscape', 'portrait', 'square'].includes(orientation)) {
@@ -67,46 +112,27 @@ async function pickPexels(queries, total, { durations, orientation, strict }) {
   for (let i = 0; i < queries.length; i++) {
     const q = queries[i];
     const win = windows[i];
-    let res;
-    try {
-      res = await fetch(`${PEXELS_API}?query=${encodeURIComponent(q)}&per_page=15&orientation=${orientation}`, {
-        headers: { Authorization: key },
-        signal: AbortSignal.timeout(15_000),
-      });
-    } catch (error) {
-      throw new Error(`Pexels 检索「${q}」网络失败：${error?.cause?.code || error.message}`);
-    }
-    if (!res.ok) throw new Error(`Pexels 检索「${q}」HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
-    const videos = (await res.json()).videos ?? [];
-    const cands = [];
-    for (const v of videos) {
-      if (used.has(v.id)) continue;
-      const files = (v.video_files ?? []).filter((f) => {
-        if (!f.link) return false;
-        const w = f.width ?? 0;
-        const h = f.height ?? 0;
-        if (orientation === 'portrait') return h > w;
-        if (orientation === 'square') return w === h;
-        return w >= h;
-      });
-      const target = orientation === 'portrait' ? 1080 : 1920;
-      const file = files.sort((a, b) => Math.abs((a.width ?? 0) - target) - Math.abs((b.width ?? 0) - target))[0];
-      if (file) {
-        cands.push({
-          provider: 'pexels',
-          id: v.id,
-          query: q,
-          duration: v.duration,
-          link: file.link,
-          image: v.image ?? '',
-          width: file.width ?? null,
-          height: file.height ?? null,
-          fps: file.fps ?? null,
-          fileType: file.file_type ?? null,
-          author: v.user?.name || 'Unknown',
-          authorUrl: v.user?.url || '',
-          sourceUrl: v.url || `https://www.pexels.com/video/${v.id}/`,
+    const pinnedId = pinnedIds?.[i] || null;
+    let cands = [];
+    if (pinnedId) {
+      // 锁定了具体片段：不走检索排序，直接把这一条按同一套字段组织出来。
+      cands = [candidateOf(await fetchVideoById(pinnedId, key), q, orientation)];
+    } else {
+      let res;
+      try {
+        res = await fetch(`${PEXELS_API}?query=${encodeURIComponent(q)}&per_page=15&orientation=${orientation}`, {
+          headers: { Authorization: key },
+          signal: AbortSignal.timeout(15_000),
         });
+      } catch (error) {
+        throw new Error(`Pexels 检索「${q}」网络失败：${error?.cause?.code || error.message}`);
+      }
+      if (!res.ok) throw new Error(`Pexels 检索「${q}」HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const videos = (await res.json()).videos ?? [];
+      for (const v of videos) {
+        if (used.has(v.id)) continue;
+        const cand = candidateOf(v, q, orientation);
+        if (cand) cands.push(cand);
       }
     }
     if (cands.length === 0) {
@@ -114,11 +140,14 @@ async function pickPexels(queries, total, { durations, orientation, strict }) {
       console.warn(`  查询「${q}」无候选`);
       continue;
     }
+    // 锁定的片段不参与「最接近窗口」的挑选：作者说要这条就是这条，短了就报错。
     const enough = cands.filter((c) => c.duration >= win).sort((a, b) => a.duration - b.duration);
     const rest = cands.filter((c) => c.duration < win).sort((a, b) => b.duration - a.duration);
     const pick = [...enough, ...rest][0];
     if (strict && pick.duration < win) {
-      throw new Error(`Pexels 查询「${q}」最长候选仅 ${pick.duration}s，不足窗口 ${win}s`);
+      throw new Error(pinnedId
+        ? `Pexels #${pinnedId} 只有 ${pick.duration}s，不足窗口 ${win}s`
+        : `Pexels 查询「${q}」最长候选仅 ${pick.duration}s，不足窗口 ${win}s`);
     }
     used.add(pick.id);
     segs.push({

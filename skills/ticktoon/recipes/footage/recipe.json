@@ -27,8 +27,8 @@
       "title": {
         "type": "string",
         "required": true,
-        "maxChars": 28,
-        "feel": "1–2 行短句，用 \\n 显式换行"
+        "maxChars": 40,
+        "feel": "1–2 行短句，用 \\n 显式换行；自动按词折行到最多 3 行，中文建议 ≤28 字、英文 ≤40 字符"
       },
       "kicker": {
         "type": "string",
@@ -43,9 +43,9 @@
       },
       "credit": {
         "type": "string",
-        "default": "Pexels",
+        "default": "",
         "maxChars": 40,
-        "feel": "写 auto 时 assets fetch 回填 Pexels 作者"
+        "feel": "署名，写在底部左侧；写 auto 时 assets fetch 回填 Pexels 作者，本地素材写实际来源，留空则不显示"
       }
     },
     "needs": {
