@@ -37,8 +37,8 @@ skills/ticktoon/
 ```text
 tt new <dir>
   → Ticktoon initProject
-  → film.ts / scenes/ / ticktoon.json / timeline.json / AGENTS.md
-  → Agent 按 AGENTS.md 修改源码
+  → film.ts / scenes/ / ticktoon.json / timeline.json / README.md（指向 node_modules/ticktoon/docs/AGENTS.md）
+  → Agent 按契约 node_modules/ticktoon/docs/AGENTS.md 修改源码
   → npm run check
   → ticktoon workbench / sheet / render
 ```

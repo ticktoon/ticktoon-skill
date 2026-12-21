@@ -18,6 +18,7 @@ node "$SKILL_DIR/platform/cli.mjs" <command>
 - 自由创作、图解、MG、数据可视化、代码、粒子、Three.js、3D 或自定义风格：走**普通影片**。
 - 用户明确选择固定模板，或需求精确匹配 `news-broadcast`、`bar-race`、`footage`：走 **recipe**。
 - 不确定时默认普通影片，不要为了套模板改变内容和视觉目标。
+- 3D / GLB 影片：先读 `references/3d.md`（素材与授权、模型体检、灯光与相机、合成配乐的经验），API 细节以引擎契约里的「GLB / 3D」「高级 3D」两节为准。
 
 ## 普通影片
 
@@ -28,7 +29,7 @@ cd <dir>
 
 已有 Ticktoon 项目时直接进入项目目录，不要重新初始化。
 
-1. 阅读项目内的 `AGENTS.md`，按其中的时间模型、资源声明和诊断规则修改 `film.ts` / `scenes/`。
+1. 先读契约 `node_modules/ticktoon/docs/AGENTS.md`（项目 `README.md` 也指向它；没装依赖时先 `npm install`），按其中的时间模型、资源声明和诊断规则修改 `film.ts` / `scenes/`。
 2. 修改后运行 `npm run check`；后续 `shot` / `sheet` / `render` 会重新编译。
 3. 写完或改完，跑一次 `sheet` 联系表看整张图，然后收尾：
 
@@ -67,7 +68,7 @@ npx ticktoon workbench --status
 
 `headless=true` 时页面在私有的一次性无头 Chrome 里，用户手里的旧标签页可能已经失效——交付时提一句“用这个新地址”。
 
-导出时机：默认由用户自己在工作台页面点击导出按钮导出 MP4；只有用户明确要求“导出 MP4 / 渲染成片”时，Agent 才运行 `npx ticktoon render --out out/film.mp4`。不要把 `render` 当作完成创作后的默认步骤。服务停止后页面操作会提示工作台服务已断开，应重启并换用新地址（固定端口通常不变）。如果用户提到已有圈注，按项目 `AGENTS.md` 的 feedback 流程读取。
+导出时机：默认由用户自己在工作台页面点击导出按钮导出 MP4；只有用户明确要求“导出 MP4 / 渲染成片”时，Agent 才运行 `npx ticktoon render --out out/film.mp4`。不要把 `render` 当作完成创作后的默认步骤。服务停止后页面操作会提示工作台服务已断开，应重启并换用新地址（固定端口通常不变）。如果用户提到已有圈注，按契约 `node_modules/ticktoon/docs/AGENTS.md` 的 feedback 流程读取。
 
 ## Params recipe
 
