@@ -3,8 +3,8 @@
 实拍素材优先实时检索 Pexels：
 
 ```bash
-node "$SKILL_DIR/platform/cli.mjs" assets fetch --project <dir> --provider pexels --orientation landscape
-node "$SKILL_DIR/platform/cli.mjs" assets fetch --project <dir> --provider pexels --orientation portrait
+tt assets fetch --project <dir> --provider pexels --orientation landscape
+tt assets fetch --project <dir> --provider pexels --orientation portrait
 ```
 
 - `src` 写 `pexels:<英文查询>`，也可以按 `meta.assets.queriesEn` 的顺序查询。

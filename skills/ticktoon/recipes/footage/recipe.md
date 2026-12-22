@@ -51,6 +51,6 @@ cd <dir>
 npm run check
 ```
 
-这是确定性模板，不需要常规 `sheet` / `shot` 巡检；`npm run check` 通过后，按 SKILL 的工作台规则把 Studio 预览交给用户，由用户在工作台查看并点击导出按钮导出 MP4；只有用户明确要求导出 MP4 时，才执行 `npx ticktoon render --out out/film.mp4`。只有排查具体模板错误时，才按需定点截图。
+这是确定性模板，不需要常规 `sheet` / `shot` 巡检；`npm run check` 通过后，按项目 `README.md` 的「交付与工作台」交付预览：默认交付 Studio 预览，只有用户明确要求导出 MP4 时，才执行 `npx ticktoon render --out out/film.mp4`。只有排查具体模板错误时，才按需定点截图。
 
 TTS 音频、BGM、cues 和逐字 `chars` 写入 `timeline.json`。生成的 `scenes/captions.ts` 用 `api.cues` 画逐字字幕：字号、行距、位置、字色都读 `captions` 段（`baseSize` / `lineHeight` / `top` / `maxWidth` / `color`），超宽时按空格断行，西文不会把单词劈成两半，中文照旧按字排。cue 分段同样只在空格处切，不会出现 `the crane` / `s waiting` 这种断词。需要严格复现时保留 `.ticktoon/recipe/tts/` 缓存，并记录视频来源与授权。
