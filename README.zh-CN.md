@@ -16,7 +16,7 @@
   </p>
 
   <p>
-    <a href="https://nodejs.org/"><img alt="Node.js 22+" src="https://img.shields.io/badge/Node.js-22%2B-339933?style=flat-square&amp;logo=node.js&amp;logoColor=white"></a>
+    <a href="https://nodejs.org/"><img alt="Node.js 18.18+" src="https://img.shields.io/badge/Node.js-18.18%2B-339933?style=flat-square&amp;logo=node.js&amp;logoColor=white"></a>
     <a href="https://github.com/ticktoon/ticktoon"><img alt="Ticktoon 3.0" src="https://img.shields.io/badge/Ticktoon-3.0-27C9A5?style=flat-square"></a>
     <a href="https://www.typescriptlang.org/"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white"></a>
     <a href="https://www.google.com/chrome/"><img alt="Chrome" src="https://img.shields.io/badge/Chrome-required-263238?style=flat-square&amp;logo=googlechrome&amp;logoColor=white"></a>
@@ -39,7 +39,7 @@
 
 ## 快速开始
 
-需要 **Node.js 22+**、**Chrome**、**Ticktoon 3.0.x** 引擎（精确版本见 `skills/ticktoon/package.json`），以及能读写文件并执行命令的 Agent 平台。
+需要 **Node.js 18.18+**、**Chrome**、**Ticktoon 3.0.x** 引擎（精确版本见 `skills/ticktoon/package.json`），以及能读写文件并执行命令的 Agent 平台。
 
 ```bash
 npx skills add ticktoon/ticktoon-skill
